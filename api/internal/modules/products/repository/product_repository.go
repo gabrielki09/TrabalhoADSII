@@ -206,7 +206,7 @@ func (p *ProductRepository) FindById(ctx context.Context, productID int) (*produ
 			FROM
 				products
 			WHERE
-			 		id = $1 AND deleted_at IS NULL
+				id = $1 AND deleted_at IS NULL
 		`,
 		productID,
 	).Scan(
@@ -403,6 +403,78 @@ func (p *ProductRepository) ActiveAttribute(ctx context.Context, tx pgx.Tx, attr
 	}
 	if result.RowsAffected() == 0 {
 		return apperrors.ErrNotFound
+	}
+
+	return nil
+}
+
+func (p *ProductRepository) FindForUpdate(ctx context.Context, productID int) (*productmodel.ProductModel, error) {
+	var product productmodel.ProductModel
+
+	err := p.db.QueryRow(
+		ctx,
+		`
+			SELECT 
+				id,
+				category_id,
+				name,
+				price,
+				amount,
+				created_at,
+				updated_at,
+				deleted_at
+			FROM
+				products
+			WHERE
+				id = $1 AND deleted_at IS NULL
+			FOR UPDATE;
+		`,
+		productID,
+	).Scan(
+		&product.ID,
+		&product.CategoryID,
+		&product.Name,
+		&product.Price,
+		&product.Amount,
+		&product.CreatedAt,
+		&product.UpdatedAt,
+		&product.DeletedAt,
+	)
+
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			logger.Error("O registro não foi localizado:", err)
+			return nil, apperrors.ErrNotFound
+		}
+
+		return nil, err
+	}
+
+	return &product, nil
+}
+
+func (p *ProductRepository) DiscountAmount(ctx context.Context, tx pgx.Tx, productID int, amount float64) error {
+	_, err := tx.Exec(
+		ctx,
+		`
+			UPDATE	
+				products
+			SET
+				amount = amount - $2
+			WHERE	
+				id = $1
+		`,
+		productID,
+		amount,
+	)
+
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			logger.Error("O registro não foi localizado:", err)
+			return apperrors.ErrNotFound
+		}
+
+		return err
 	}
 
 	return nil

@@ -98,6 +98,10 @@ CREATE TABLE public.shopping_cart (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),   
     deleted_at TIMESTAMPTZ NULL
 );
+ALTER TABLE shopping_cart
+ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'pending'
+CONSTRAINT shopping_cart_status_items_check
+CHECK (status IN ('pending', 'paid'));
     
 CREATE TABLE public.shopping_cart_items (
     id SERIAL PRIMARY KEY,
@@ -113,6 +117,10 @@ CREATE TABLE public.shopping_cart_items (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),   
     deleted_at TIMESTAMPTZ NULL
 );
+ALTER TABLE shopping_cart_items
+ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'pending'
+CONSTRAINT shopping_cart_status_items_check
+CHECK (status IN ('pending', 'paid'));
     
 CREATE TABLE public.payment_forms (
     id SERIAL PRIMARY KEY,
@@ -123,11 +131,11 @@ CREATE TABLE public.payment_forms (
 
 CREATE TABLE public.orders (
     id SERIAL PRIMARY KEY,
+    shopping_cart_id INTEGER NOT NULL REFERENCES public.shopping_cart(id),
     discount NUMERIC(12, 2) NOT NULL DEFAULT 0,
     freight NUMERIC(12, 2) NOT NULL DEFAULT 0,
     sub_total NUMERIC(12, 2) NOT NULL,
     total NUMERIC(12, 2) NOT NULL,
-    shopping_cart_id INTEGER NOT NULL REFERENCES public.shopping_cart(id),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
