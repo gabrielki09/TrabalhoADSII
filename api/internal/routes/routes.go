@@ -9,6 +9,7 @@ import (
 	attributedefinitionroutes "oriental-systems/internal/modules/attribute_definitions/routes"
 	categoryroutes "oriental-systems/internal/modules/categories/routes"
 	productroutes "oriental-systems/internal/modules/products/routes"
+	shoppingcartroutes "oriental-systems/internal/modules/shopping_cart/routes"
 	"oriental-systems/internal/routes/cors"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -28,6 +29,7 @@ func StartServer(db *pgxpool.Pool, apiConfig *config.ApiConfig) {
 	productroutes.RegisterProductsRoutes(publicMux, db)
 	categoryroutes.RegisterCategoriesRoutes(publicMux, db)
 	attributedefinitionroutes.RegisterAttributeDefinitionsRoutes(publicMux, db)
+	shoppingcartroutes.RegisterShoppingCartRoutes(publicMux, db)
 
 	rootMux.Handle("/api/", http.StripPrefix("/api", publicMux))
 

@@ -86,7 +86,6 @@ CREATE TABLE public.product_attribute_values (
 CREATE INDEX idx_product_attribute_values_definition_id
     ON public.product_attribute_values (attribute_definition_id);
 
-
 CREATE TABLE public.shopping_cart (
     id SERIAL PRIMARY KEY,
     user_id INTEGER NULL REFERENCES public.products(id) DEFAULT 1,
@@ -98,6 +97,7 @@ CREATE TABLE public.shopping_cart (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),   
     deleted_at TIMESTAMPTZ NULL
 );
+
 ALTER TABLE shopping_cart
 ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'pending'
 CONSTRAINT shopping_cart_status_items_check

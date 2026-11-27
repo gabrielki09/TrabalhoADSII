@@ -4,9 +4,20 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func Create(ctx context.Context, tx pgx.Tx, orderID, paymentFormID int, amountPaid float64) error {
+type PaymentRepository struct {
+	db *pgxpool.Pool
+}
+
+func NewPaymentRepository(db *pgxpool.Pool) *PaymentRepository {
+	return &PaymentRepository{
+		db: db,
+	}
+}
+
+func (s *PaymentRepository) Create(ctx context.Context, tx pgx.Tx, orderID, paymentFormID int, amountPaid float64) error {
 	if _, err := tx.Exec(
 		ctx,
 		`

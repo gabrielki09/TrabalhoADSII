@@ -14,44 +14,132 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-var shoppingCartWithItemsSQL = `
-	WITH shopping_cart_data AS (
-		SELECT
-			id,
-			discount,
-			sub_total,
-			total,
-			status
-		FROM shopping_cart
-		WHERE id = $1
-		FOR UPDATE
-	), shopping_cart_items_data AS (
-		SELECT
-			shopping_cart_id,
-			jsonb_agg(
-				jsonb_build_object(
-					'id', id,
-					'shopping_cart_id', shopping_cart_id,
-					'product_id', product_id,
-					'amount', amount
-				)
-				ORDER BY id
-			) AS items
-		FROM shopping_cart_items
-		WHERE shopping_cart_id = $1
-		GROUP BY shopping_cart_id
-	)
-
+// Vai retornar
+// ID - c.id,
+// Discount - c.discount,
+// SubTotal - c.sub_total,
+// Total - c.total,
+// Status - c.status,
+// Items - COALESCE(i.items, '[]'::jsonb) AS items
+var shoppingCartWithItemsOnUpdateSQL = `
+WITH updated_cart AS (
+	UPDATE 
+		shopping_cart
+	SET 
+		sub_total = $2, 
+		total = $3
+	WHERE 
+		id = $1
+	RETURNING 
+		id,
+		user_id,
+		freight,
+		discount, 
+		sub_total, 
+		total, 
+		status,
+		created_at,
+		updated_at
+), shopping_cart_items_data AS (
 	SELECT
-		c.id,
-		c.discount,
-		c.sub_total,
-		c.total,
-		c.status,
-		COALESCE(i.items, '[]'::jsonb) AS items
-	FROM shopping_cart_data AS c
-	LEFT JOIN shopping_cart_items_data AS i
-		ON i.shopping_cart_id = c.id
+		jsonb_agg(
+			jsonb_build_object(
+				'id', id,
+				'shopping_cart_id', shopping_cart_id,
+				'product_id', product_id,
+				'price', price,
+				'amount', amount,
+				'freight', freight,
+				'discount', discount,
+				'sub_total', sub_total,
+				'total', total,
+				'status', status,
+				'created_at', created_at,
+				'updated_at', updated_at
+			)
+			ORDER BY id
+		) AS items
+	FROM shopping_cart_items
+	WHERE shopping_cart_id = $1
+	GROUP BY shopping_cart_id
+)
+SELECT 
+	c.id,
+	c.user_id,
+	c.freight,
+	c.discount, 
+	c.sub_total, 
+	c.total, 
+	c.status,
+	c.created_at,
+	c.updated_at,
+	COALESCE(i.items, '[]'::jsonb) AS items
+FROM updated_cart c
+LEFT JOIN shopping_cart_items_data AS i
+	ON i.shopping_cart_id = c.id;
+`
+
+// Vai retornar
+// ID - c.id,
+// Discount - c.discount,
+// SubTotal - c.sub_total,
+// Total - c.total,
+// Status - c.status,
+// Items - COALESCE(i.items, '[]'::jsonb) AS items
+var shoppingCartWithItemsSQL = `
+WITH shopping_cart_data AS (
+	SELECT
+		id,
+		user_id,
+		freight,
+		discount, 
+		sub_total, 
+		total, 
+		status,
+		created_at,
+		updated_at,
+	FROM shopping_cart
+	WHERE id = $1
+	FOR UPDATE
+), shopping_cart_items_data AS (
+	SELECT
+		shopping_cart_id,
+		jsonb_agg(
+			jsonb_build_object(
+				'id', id,
+				'shopping_cart_id', shopping_cart_id,
+				'product_id', product_id,
+				'price', price,
+				'amount', amount,
+				'freight', freight,
+				'discount', discount,
+				'sub_total', sub_total,
+				'total', total,
+				'status', status,
+				'created_at', created_at,
+				'updated_at', updated_at
+			)
+			ORDER BY id
+		) AS items
+	FROM shopping_cart_items
+	WHERE shopping_cart_id = $1
+	GROUP BY shopping_cart_id
+)
+
+SELECT
+	c.id,
+	c.user_id,
+	c.freight,
+	c.discount, 
+	c.sub_total, 
+	c.total, 
+	c.status,
+	c.created_at,
+	c.updated_at,
+	COALESCE(i.items, '[]'::jsonb) AS items
+FROM shopping_cart_data AS c
+LEFT JOIN shopping_cart_items_data AS i
+	ON i.shopping_cart_id = c.id
 `
 
 type ShoppingCartRepository struct {
@@ -110,60 +198,23 @@ func (p *ShoppingCartRepository) Create(
 	return shoppingCart, nil
 }
 
-func (p *ShoppingCartRepository) CreateItem(
-	ctx context.Context,
-	tx pgx.Tx,
-	payload shoppingcartrequest.ShoppingCartItemsRequest,
-) (float64, float64, error) {
-	var subTotal float64
-	var total float64
-
-	if err := tx.QueryRow(
-		ctx,
-		`
-			INSERT INTO shopping_cart_items
-				(shopping_cart_id, product_id, amount, discount, freight, sub_total, total)
-			VALUES
-				($1, $2, $3, $4, $5, $6, $7)
-			RETURNING
-				sub_total,
-				total
-		`,
-		payload.ShoppingCartID,
-		payload.ProductID,
-		payload.Amount,
-		payload.Discount,
-		payload.Freight,
-		payload.SubTotal,
-		payload.Total,
-	).Scan(
-		&subTotal,
-		&total,
-	); err != nil {
-		logger.Error("Erro ao criar o produto:", err)
-		return 0, 0, err
-	}
-
-	return subTotal, total, nil
-}
-
+/*
 func (p *ShoppingCartRepository) Update(
 	ctx context.Context,
-	tx pgx.Tx,
 	payload shoppingcartrequest.ShoppingCartRequest,
 	shoppingCartID int,
 ) (shoppingCart shoppingcartmodel.ShoppingCartModel, err error) {
-	err = tx.QueryRow(
+	err = p.db.QueryRow(
 		ctx,
 		`
-			UPDATE shopping_cart
+		WITH updated_cart AS (
+			UPDATE
+				shopping_cart
 			SET
-				discount = $2, 
-				freight = $3, 
-				sub_total = $4, 
-				total = $5				
+				sub_total = $2,
+				total = $3
 			WHERE
-				id = $1 AND deleted_at IS NULL
+				id = $1
 			RETURNING
 				id,
 				user_id,
@@ -171,8 +222,46 @@ func (p *ShoppingCartRepository) Update(
 				discount,
 				sub_total,
 				total,
+				status,
 				created_at,
 				updated_at
+		), shopping_cart_items_data AS (
+			SELECT
+				jsonb_agg(
+					jsonb_build_object(
+						'id', id,
+						'shopping_cart_id', shopping_cart_id,
+						'product_id', product_id,
+						'price', price,
+						'amount', amount,
+						'freight', freight,
+						'discount', discount,
+						'sub_total', sub_total,
+						'total', total,
+						'status', status,
+						'created_at', created_at,
+						'updated_at', updated_at
+					)
+					ORDER BY id
+				) AS items
+			FROM shopping_cart_items
+			WHERE shopping_cart_id = $1
+			GROUP BY shopping_cart_id
+		)
+		SELECT
+			c.id,
+			c.user_id,
+			c.freight,
+			c.discount,
+			c.sub_total,
+			c.total,
+			c.status,
+			c.created_at,
+			c.updated_at,
+			COALESCE(i.items, '[]'::jsonb) AS items
+		FROM updated_cart c
+		LEFT JOIN shopping_cart_items_data AS i
+			ON i.shopping_cart_id = c.id;
 		`,
 		shoppingCartID,
 		payload.Discount,
@@ -200,6 +289,7 @@ func (p *ShoppingCartRepository) Update(
 
 	return shoppingCart, nil
 }
+*/
 
 func (p *ShoppingCartRepository) UpdateItem(
 	ctx context.Context,
@@ -264,22 +354,7 @@ func (p *ShoppingCartRepository) UpdateTotals(ctx context.Context, tx pgx.Tx, sh
 
 	if err := tx.QueryRow(
 		ctx,
-		`
-			UPDATE
-				shopping_cart sc
-			SET
-				sub_total = $2,
-				total = $3
-			WHERE
-				id = $1
-			RETURNING
-				id,
-				discount,
-				sub_total,
-				total,
-				created_at,
-				updated_at
-		`,
+		shoppingCartWithItemsOnUpdateSQL,
 		shoppingCartID,
 		cartSubTotal,
 		cartTotal,
@@ -297,10 +372,12 @@ func (p *ShoppingCartRepository) UpdateTotals(ctx context.Context, tx pgx.Tx, sh
 	return shoppingcartmodel.ShoppingCartModel{}, nil
 }
 
-func (p *ShoppingCartRepository) FindForUpdate(ctx context.Context, shoppingCartID int) (shoppingcartmodel.ShoppingCartModel, error) {
+func (p *ShoppingCartRepository) FindById(ctx context.Context, shoppingCartID int) (*shoppingcartmodel.ShoppingCartModel, error)
+
+func (p *ShoppingCartRepository) FindForUpdate(ctx context.Context, tx pgx.Tx, shoppingCartID int) (shoppingcartmodel.ShoppingCartModel, error) {
 
 	var shoppingCart shoppingcartmodel.ShoppingCartModel
-	err := p.db.QueryRow(
+	err := tx.QueryRow(
 		ctx,
 		shoppingCartWithItemsSQL,
 		shoppingCartID,
@@ -352,6 +429,30 @@ func (p *ShoppingCartRepository) PayShoppingCart(ctx context.Context, tx pgx.Tx,
 		return shoppingcartmodel.ShoppingCartModel{}, err
 	}
 
+	_, err = tx.Exec(
+		ctx,
+		`
+			UPDATE
+				shopping_cart_items
+			SET
+				status = $2,
+				updated_at = now()
+			WHERE
+				shopping_cart_id = $1
+		`,
+		payload.ShoppingCartID,
+		shoppingcartmodel.Paid,
+	)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return shoppingcartmodel.ShoppingCartModel{}, apperrors.ErrNotFound
+	}
+
+	if err != nil {
+		logger.Error("Erro ao alterar os items do carrinho:", err)
+		return shoppingcartmodel.ShoppingCartModel{}, err
+	}
+
 	return shoppingCart, nil
 }
 
@@ -361,6 +462,8 @@ func (s *ShoppingCartRepository) TransformOrder(ctx context.Context, tx pgx.Tx, 
 		`
 			INSERT INTO orders(shopping_cart_id, discount, freight, sub_total, total)
 			VALUES($1, $2, $3, $4, $5)
+			RETURNING
+				id
 		`,
 		shoppingCartID,
 		payload.Discount,

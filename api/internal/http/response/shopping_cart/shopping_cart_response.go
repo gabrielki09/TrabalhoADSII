@@ -18,7 +18,7 @@ type ShoppingCartItemResponse struct {
 	Status         shoppingcartmodel.Status `json:"status"`
 	CreatedAt      time.Time                `json:"created_at"`
 	UpdatedAt      time.Time                `json:"updated_at"`
-	DeletedAt      *time.Time               `json:"deleted_at"`
+	DeletedAt      *time.Time               `json:"deleted_at,omitempty"`
 }
 
 type ShoppingCartResponse struct {
@@ -31,6 +31,6 @@ type ShoppingCartResponse struct {
 	Status    shoppingcartmodel.Status   `json:"status"`
 	CreatedAt time.Time                  `json:"created_at"`
 	UpdatedAt time.Time                  `json:"updated_at"`
-	DeletedAt *time.Time                 `json:"deleted_at"`
+	DeletedAt *time.Time                 `json:"deleted_at,omitempty"`
 	Items     []ShoppingCartItemResponse `json:"items,omitempty"`
 }

@@ -18,17 +18,18 @@ import (
 
 type ShoppingCartRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, payload shoppingcartrequest.ShoppingCartRequest) (shoppingcartmodel.ShoppingCartModel, error)
-	CreateItem(ctx context.Context, tx pgx.Tx, payload shoppingcartrequest.ShoppingCartItemsRequest) (float64, float64, error)
-	Update(ctx context.Context, tx pgx.Tx, payload shoppingcartrequest.ShoppingCartRequest, shoppingCartID int) (shoppingcartmodel.ShoppingCartModel, error)
+	//Update(ctx context.Context, payload shoppingcartrequest.ShoppingCartRequest, shoppingCartID int) (shoppingcartmodel.ShoppingCartModel, error)
 	UpdateTotals(ctx context.Context, tx pgx.Tx, shoppingCartID int, cartSubTotal, cartTotal float64) (shoppingcartmodel.ShoppingCartModel, error)
 	FindById(ctx context.Context, shoppingCartID int) (*shoppingcartmodel.ShoppingCartModel, error)
-	FindForUpdate(ctx context.Context, shoppingCartID int) (shoppingcartmodel.ShoppingCartModel, error)
-	PayShoppingCart(ctx context.Context, tx pgx.Tx, payload paymentshoppingcartrequest.PaymentShoppingCartRequest) error
+	FindForUpdate(ctx context.Context, tx pgx.Tx, shoppingCartID int) (shoppingcartmodel.ShoppingCartModel, error)
+	PayShoppingCart(ctx context.Context, tx pgx.Tx, payload paymentshoppingcartrequest.PaymentShoppingCartRequest) (shoppingcartmodel.ShoppingCartModel, error)
 	TransformOrder(ctx context.Context, tx pgx.Tx, shoppingCartID int, payload shoppingcartrequest.ShoppingCartRequest) (int, error)
 }
 
 type ShoppingCartItemsRepository interface {
+	CreateItem(ctx context.Context, tx pgx.Tx, payload shoppingcartrequest.ShoppingCartItemsRequest) (float64, float64, error)
 	UpdateItem(ctx context.Context, tx pgx.Tx, shoppingCartID int) error
+	DeleteItem(ctx context.Context, tx pgx.Tx, shoppingCartID, productID int) error
 }
 
 type ProductRepository interface {
@@ -89,13 +90,23 @@ func (s *ShoppingCartService) Create(ctx context.Context, payload shoppingcartre
 			item.SubTotal = item.Amount * item.Price
 			item.Total = item.SubTotal + item.Freight - item.Discount
 
+			if item.Delete {
+				if err := s.shoppingCartItemsRepository.DeleteItem(ctx, tx, item.ShoppingCartID, item.ProductID); err != nil {
+					return apperrors.NewValidationError(apperrors.ValidationErrors{
+						"item": {"Erro ao remover item da venda."},
+					})
+				}
+
+				continue
+			}
+
 			if item.Total < 0 {
 				return apperrors.NewValidationError(apperrors.ValidationErrors{
 					"items": {"O desconto de um item não pode superar seu valor com frete."},
 				})
 			}
 
-			itemSubTotal, itemTotal, err := s.repository.CreateItem(ctx, tx, item)
+			itemSubTotal, itemTotal, err := s.shoppingCartItemsRepository.CreateItem(ctx, tx, item)
 			if err != nil {
 				return err
 			}
@@ -106,7 +117,7 @@ func (s *ShoppingCartService) Create(ctx context.Context, payload shoppingcartre
 
 		cartTotal := itemsTotal + payload.Freight - payload.Discount
 
-		if cartSubTotal < 0 {
+		if cartTotal < 0 {
 			return apperrors.NewValidationError(apperrors.ValidationErrors{
 				"discount": {"O desconto do carrinho não pode superar o total."},
 			})
@@ -127,14 +138,19 @@ func (s *ShoppingCartService) Create(ctx context.Context, payload shoppingcartre
 	return shoppingcartmapper.ToShoppingCartResponse(shoppingCart, shoppingItemCart), nil
 }
 
-func (s *ShoppingCartService) PayShoppingCart(ctx context.Context, payload paymentshoppingcartrequest.PaymentShoppingCartRequest) (shoppingcartmodel.ShoppingCartModel, error) {
+func (s *ShoppingCartService) PayShoppingCart(ctx context.Context, payload paymentshoppingcartrequest.PaymentShoppingCartRequest) (shoppingcartresponse.ShoppingCartResponse, error) {
+	validation := payload.Validated()
+
+	if len(validation) > 0 {
+		return shoppingcartresponse.ShoppingCartResponse{}, apperrors.NewValidationError(validation)
+	}
 
 	var shoppingCart shoppingcartmodel.ShoppingCartModel
 
 	err := transactionhelper.WithTransaction(ctx, s.db, func(tx pgx.Tx) error {
 		var err error
 
-		shoppingCart, err := s.repository.FindForUpdate(ctx, payload.ShoppingCartID)
+		shoppingCart, err := s.repository.FindForUpdate(ctx, tx, payload.ShoppingCartID)
 		if err != nil {
 			return err
 		}
@@ -175,7 +191,9 @@ func (s *ShoppingCartService) PayShoppingCart(ctx context.Context, payload payme
 			return err
 		}
 
-		if err = s.repository.PayShoppingCart(ctx, tx, payload); err != nil {
+		shoppingCart, err = s.repository.PayShoppingCart(ctx, tx, payload)
+
+		if err != nil {
 			return err
 		}
 
@@ -184,8 +202,29 @@ func (s *ShoppingCartService) PayShoppingCart(ctx context.Context, payload payme
 
 	if err != nil {
 		logger.Error("Erro ao pagar o carrinho de compras:", err)
-		return shoppingcartmodel.ShoppingCartModel{}, err
+		return shoppingcartresponse.ShoppingCartResponse{}, err
 	}
 
-	return shoppingCart, nil
+	return shoppingcartmapper.ToShoppingCartResponse(shoppingCart, *shoppingCart.Items), nil
 }
+
+/*
+func (s *ShoppingCartService) Update(
+	ctx context.Context,
+	payload shoppingcartrequest.ShoppingCartRequest,
+	shoppingCartID int,
+) (shoppingcartresponse.ShoppingCartResponse, error) {
+	validation := payload.Validated()
+
+	if len(validation) > 0 {
+		return shoppingcartresponse.ShoppingCartResponse{}, apperrors.NewValidationError(validation)
+	}
+
+	shoppingCart, err := s.repository.Update(ctx, payload, shoppingCartID)
+	if err != nil {
+		return shoppingcartresponse.ShoppingCartResponse{}, err
+	}
+
+	return shoppingcartmapper.ToShoppingCartResponse(shoppingCart, *shoppingCart.Items), nil
+}
+*/
