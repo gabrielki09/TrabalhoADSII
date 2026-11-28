@@ -1,8 +1,8 @@
 package config
 
 import (
-	"fmt"
-	"os"
+	envhelper "oriental-systems/internal/helpers/env"
+	"strings"
 )
 
 type ApiConfig struct {
@@ -10,11 +10,13 @@ type ApiConfig struct {
 }
 
 type DatabaseConfig struct {
-	DbHost     string
-	DbPort     string
-	DbDatabase string
-	DbUserName string
-	DbPassword string
+	DbHost     *string
+	DbPort     *string
+	DbDatabase *string
+	DbUserName *string
+	DbPassword *string
+
+	DatabaseURL *string
 }
 
 type Config struct {
@@ -22,17 +24,8 @@ type Config struct {
 	ApiConfig      *ApiConfig
 }
 
-func getEnvValue(key string) (string, error) {
-	value, ok := os.LookupEnv(key)
-	if !ok {
-		return "", fmt.Errorf("chave não localizada ou não definida: %s", key)
-	}
-
-	return value, nil
-}
-
 func loadApiConfig() (*ApiConfig, error) {
-	port, err := getEnvValue("PORT")
+	port, err := envhelper.GetEnvValue("PORT")
 	if err != nil {
 		return nil, err
 	}
@@ -43,38 +36,58 @@ func loadApiConfig() (*ApiConfig, error) {
 }
 
 func LoadDbConfig() (*DatabaseConfig, error) {
-	dbHost, err := getEnvValue("DB_HOST")
+	appEnvMode, err := envhelper.GetEnvValue("APP_ENV")
 	if err != nil {
 		return nil, err
 	}
 
-	dbPort, err := getEnvValue("DB_PORT")
-	if err != nil {
-		return nil, err
+	if appEnvMode == "prod" {
+		dbURL, err := envhelper.GetEnvValue("DATABASE_URL")
+		if err != nil {
+			return nil, err
+		}
+
+		return &DatabaseConfig{
+			DatabaseURL: &dbURL,
+		}, nil
 	}
 
-	dbName, err := getEnvValue("DB_DATABASE")
-	if err != nil {
-		return nil, err
+	if strings.ToLower(strings.TrimSpace(appEnvMode)) == "dev" {
+		dbHost, err := envhelper.GetEnvValue("DB_HOST")
+		if err != nil {
+			return nil, err
+		}
+
+		dbPort, err := envhelper.GetEnvValue("DB_PORT")
+		if err != nil {
+			return nil, err
+		}
+
+		dbName, err := envhelper.GetEnvValue("DB_DATABASE")
+		if err != nil {
+			return nil, err
+		}
+
+		dbUser, err := envhelper.GetEnvValue("DB_USERNAME")
+		if err != nil {
+			return nil, err
+		}
+
+		dbPassword, err := envhelper.GetEnvValue("DB_PASSWORD")
+		if err != nil {
+			return nil, err
+		}
+
+		return &DatabaseConfig{
+			DbHost:     &dbHost,
+			DbPort:     &dbPort,
+			DbDatabase: &dbName,
+			DbUserName: &dbUser,
+			DbPassword: &dbPassword,
+		}, nil
 	}
 
-	dbUser, err := getEnvValue("DB_USERNAME")
-	if err != nil {
-		return nil, err
-	}
-
-	dbPassword, err := getEnvValue("DB_PASSWORD")
-	if err != nil {
-		return nil, err
-	}
-
-	return &DatabaseConfig{
-		DbHost:     dbHost,
-		DbPort:     dbPort,
-		DbDatabase: dbName,
-		DbUserName: dbUser,
-		DbPassword: dbPassword,
-	}, nil
+	return nil, nil
 }
 
 func LoadConfig() (*Config, error) {

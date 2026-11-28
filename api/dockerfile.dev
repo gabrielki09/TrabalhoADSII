@@ -22,4 +22,4 @@ COPY . .
 
 EXPOSE 3030
 
-CMD ["go", "run", "./cmd/api"]
+CMD ["go", "run", "./cmd/server"]

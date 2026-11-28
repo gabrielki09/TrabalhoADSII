@@ -24,5 +24,5 @@ func RegisterShoppingCartRoutes(r *http.ServeMux, db *pgxpool.Pool) {
 	controller := controller.NewShoppingCartController(service)
 
 	r.HandleFunc("POST /shopping-cart", controller.Create)
-	r.HandleFunc("PUT /shopping-cart/{id}", controller.Update)
+	r.HandleFunc("PUT /pay/shopping-cart", controller.PayShoppingCart)
 }

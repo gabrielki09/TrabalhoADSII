@@ -4,49 +4,58 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net"
+	"net/url"
 	"oriental-systems/internal/config"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	_ "github.com/jackc/pgx/v5/stdlib"
-	"github.com/joho/godotenv"
 )
 
 var Pool *pgxpool.Pool
 
 func ConnectDb(databaseConfig *config.DatabaseConfig) (*pgxpool.Pool, error) {
-	if err := godotenv.Load(); err != nil {
-		log.Fatal("Erro carregar a .env:", err)
-	}
-
 	if Pool != nil {
 		return Pool, nil
+	}
+
+	if databaseConfig == nil {
+		return nil, fmt.Errorf("configuração do banco ausente")
+	}
+
+	var dsn string
+
+	if databaseConfig.DatabaseURL != nil && *databaseConfig.DatabaseURL != "" {
+		dsn = *databaseConfig.DatabaseURL
+	} else {
+		if databaseConfig.DbHost == nil ||
+			databaseConfig.DbPort == nil ||
+			databaseConfig.DbUserName == nil ||
+			databaseConfig.DbPassword == nil ||
+			databaseConfig.DbDatabase == nil {
+			return nil, fmt.Errorf("configuração local do PostgreSQL incompleta")
+		}
+
+		dbURL := url.URL{
+			Scheme: "postgres",
+			User: url.UserPassword(
+				*databaseConfig.DbUserName,
+				*databaseConfig.DbPassword,
+			),
+			Host: net.JoinHostPort(*databaseConfig.DbHost, *databaseConfig.DbPort),
+			Path: "/" + *databaseConfig.DbDatabase,
+		}
+
+		dsn = dbURL.String()
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 35*time.Second)
 	defer cancel()
 
-	dsn := fmt.Sprintf(
-		"host=%s port=%s user=%s password=%s dbname=%s",
-		databaseConfig.DbHost,
-		databaseConfig.DbPort,
-		databaseConfig.DbUserName,
-		databaseConfig.DbPassword,
-		databaseConfig.DbDatabase,
-	)
-
-	config, err := pgxpool.ParseConfig(dsn)
-
+	pool, err := pgxpool.New(ctx, dsn)
 	if err != nil {
-		log.Fatal("Erro ao analisar as config:", err)
-		return nil, err
-	}
-
-	pool, err := pgxpool.NewWithConfig(ctx, config)
-
-	if err != nil {
-		log.Fatal("Erro ao conectar ao banco de dados:", err)
-		return nil, err
+		return nil, fmt.Errorf("erro ao configurar o pool do PostgreSQL: %w", err)
 	}
 
 	if err := pool.Ping(ctx); err != nil {

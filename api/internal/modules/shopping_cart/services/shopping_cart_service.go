@@ -20,7 +20,6 @@ type ShoppingCartRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, payload shoppingcartrequest.ShoppingCartRequest) (shoppingcartmodel.ShoppingCartModel, error)
 	//Update(ctx context.Context, payload shoppingcartrequest.ShoppingCartRequest, shoppingCartID int) (shoppingcartmodel.ShoppingCartModel, error)
 	UpdateTotals(ctx context.Context, tx pgx.Tx, shoppingCartID int, cartSubTotal, cartTotal float64) (shoppingcartmodel.ShoppingCartModel, error)
-	FindById(ctx context.Context, shoppingCartID int) (*shoppingcartmodel.ShoppingCartModel, error)
 	FindForUpdate(ctx context.Context, tx pgx.Tx, shoppingCartID int) (shoppingcartmodel.ShoppingCartModel, error)
 	PayShoppingCart(ctx context.Context, tx pgx.Tx, payload paymentshoppingcartrequest.PaymentShoppingCartRequest) (shoppingcartmodel.ShoppingCartModel, error)
 	TransformOrder(ctx context.Context, tx pgx.Tx, shoppingCartID int, payload shoppingcartrequest.ShoppingCartRequest) (int, error)
@@ -127,6 +126,7 @@ func (s *ShoppingCartService) Create(ctx context.Context, payload shoppingcartre
 			ctx, tx, shoppingCart.ID, cartSubTotal, cartTotal,
 		)
 
+		shoppingItemCart = *shoppingCart.Items
 		return err
 	})
 

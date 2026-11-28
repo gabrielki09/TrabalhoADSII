@@ -97,7 +97,7 @@ WITH shopping_cart_data AS (
 		total, 
 		status,
 		created_at,
-		updated_at,
+		updated_at
 	FROM shopping_cart
 	WHERE id = $1
 	FOR UPDATE
@@ -371,8 +371,6 @@ func (p *ShoppingCartRepository) UpdateTotals(ctx context.Context, tx pgx.Tx, sh
 
 	return shoppingcartmodel.ShoppingCartModel{}, nil
 }
-
-func (p *ShoppingCartRepository) FindById(ctx context.Context, shoppingCartID int) (*shoppingcartmodel.ShoppingCartModel, error)
 
 func (p *ShoppingCartRepository) FindForUpdate(ctx context.Context, tx pgx.Tx, shoppingCartID int) (shoppingcartmodel.ShoppingCartModel, error) {
 
