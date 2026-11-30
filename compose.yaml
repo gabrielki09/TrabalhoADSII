@@ -1,5 +1,16 @@
 services:
-  
+  backend:
+    build: 
+      context: ./api
+      dockerfile: ./dockerfile.dev
+    container_name: oriental_systems_api
+    restart: unless-stopped
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./api:/app
+    env_file:
+      - ./api/.env
 
   postgres:
     image: postgres:18-alpine
@@ -10,7 +21,7 @@ services:
       POSTGRES_USER: oriental_systems
       POSTGRES_PASSWORD: masterkey
     ports:
-      - "5525:5434"
+      - "5525:5432"
     volumes:
       - oriental_systems_postgres_data:/var/lib/postgresql
     healthcheck:
