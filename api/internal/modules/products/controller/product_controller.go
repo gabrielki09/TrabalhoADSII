@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"oriental-systems/internal/apperrors"
 	"oriental-systems/internal/helpers/getidpath"
@@ -12,6 +13,12 @@ import (
 	productsrequest "oriental-systems/internal/http/request/products"
 	productresponse "oriental-systems/internal/http/response/products"
 	"oriental-systems/internal/logger"
+	"strings"
+)
+
+const (
+	maxImageSize = 3 * 1024 * 1024 // 3 MiB
+	maxBodySize  = 4 * 1024 * 1024 // 4 MiB
 )
 
 type ProductService interface {
@@ -52,9 +59,29 @@ func (p *ProductController) GetAll(w http.ResponseWriter, r *http.Request) {
 }
 
 func (p *ProductController) Create(w http.ResponseWriter, r *http.Request) {
+
+	r.Body = http.MaxBytesReader(w, r.Body, maxBodySize)
+
+	if err := r.ParseMultipartForm(maxBodySize); err != nil {
+		status := http.StatusBadRequest
+		var sizeErr *http.MaxBytesError
+
+		if errors.As(err, &sizeErr) {
+			status = http.StatusRequestEntityTooLarge
+		}
+
+		response.WriteJSON(w, status, response.ErrorResponse(
+			"Erro ao ler o formulário.",
+			map[string]any{"form": "Envie um multipart/form-data de até 3 MiB."},
+		))
+		return
+	}
+
+	defer r.MultipartForm.RemoveAll()
+
 	var payload productsrequest.ProductRequest
 
-	decoder := json.NewDecoder(r.Body)
+	decoder := json.NewDecoder(strings.NewReader(r.FormValue("payload")))
 	decoder.DisallowUnknownFields()
 
 	if err := decoder.Decode(&payload); err != nil {
@@ -64,6 +91,27 @@ func (p *ProductController) Create(w http.ResponseWriter, r *http.Request) {
 		))
 
 		return
+	}
+
+	file, header, err := r.FormFile("product_image")
+	switch {
+	case errors.Is(err, http.ErrMissingFile):
+
+	case err != nil:
+		http.Error(w, "Erro ao ler o arquivo de imagem.", http.StatusBadRequest)
+		return
+
+	default:
+		defer file.Close()
+
+		image, err := io.ReadAll(file)
+		if err != nil {
+			http.Error(w, "Erro ao ler o arquivo de imagem.", http.StatusBadRequest)
+			return
+		}
+
+		payload.ProductImage = &image
+		payload.ProductImageName = header.Filename
 	}
 
 	product, err := p.service.Create(r.Context(), payload)

@@ -92,9 +92,9 @@ func (p *ProductRepository) Create(
 		ctx,
 		`
 			INSERT INTO products 
-				(category_id, name, price, amount)
+				(product_image_type, product_image, category_id, name, price, amount)
 			VALUES
-				($1, $2, $3, $4)
+				($1, $2, $3, $4, $5, $6)
 			RETURNING
 				id,
 				category_id,
@@ -104,6 +104,8 @@ func (p *ProductRepository) Create(
 				created_at,
 				updated_at
 		`,
+		payload.ProductImageType,
+		payload.ProductImage,
 		payload.CategoryID,
 		payload.Name,
 		payload.Price,

@@ -6,6 +6,7 @@ import (
 	"errors"
 
 	"oriental-systems/internal/apperrors"
+	"oriental-systems/internal/helpers/strhelper"
 	transactionhelper "oriental-systems/internal/helpers/transaction"
 	productsrequest "oriental-systems/internal/http/request/products"
 	productresponse "oriental-systems/internal/http/response/products"
@@ -88,6 +89,16 @@ func (s *ProductService) Create(ctx context.Context, payload productsrequest.Pro
 
 	err = transactionhelper.WithTransaction(ctx, s.db, func(tx pgx.Tx) error {
 		var err error
+
+		imageType := strhelper.GetSufixFileName(payload.ProductImageName)
+
+		if imageType == "" {
+			return apperrors.NewValidationError(apperrors.ValidationErrors{
+				"product_image_name": {"Não foi possível extrair o tipo do arquivo."},
+			})
+		}
+
+		payload.ProductImageType = imageType
 
 		product, err = s.repository.Create(ctx, tx, payload)
 		if err != nil {
