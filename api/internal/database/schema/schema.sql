@@ -22,7 +22,7 @@ CREATE TABLE public.categories (
 
 CREATE TABLE public.products (
     id SERIAL PRIMARY KEY,
-    product_image_type VARCHAR(20) NOT NULL CHECK (product_image_type IN ('jpeg', 'png')),
+    product_image_type VARCHAR(20) NULL CHECK (product_image_type IN ('jpeg', 'png')) DEFAULT NULL,
     product_image BYTEA NULL,
     category_id INTEGER NOT NULL REFERENCES public.categories(id),
     name VARCHAR(255) NOT NULL,
