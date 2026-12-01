@@ -7,9 +7,12 @@ import (
 	"math"
 	"oriental-systems/internal/apperrors"
 	mxl "oriental-systems/internal/constants/max_len"
+	productmodel "oriental-systems/models/product"
 	"strings"
 	"unicode/utf8"
 )
+
+const ImgSize = 3 * 1024 * 1024 // 3 MiB
 
 type ProductAttributesRequest struct {
 	AttributeDefinitionID int             `json:"attribute_definition_id"`
@@ -23,11 +26,14 @@ type ProductAttributesUpdateRequest struct {
 }
 
 type ProductRequest struct {
-	CategoryID int                        `json:"category_id"`
-	Name       string                     `json:"name"`
-	Price      float64                    `json:"price"`
-	Amount     float64                    `json:"amount"`
-	Attributes []ProductAttributesRequest `json:"attributes"`
+	ProductImageType productmodel.ProductImageTypes
+	ProductImageName string                     `json:"product_image_name"`
+	ProductImage     *[]byte                    `json:"product_image"`
+	CategoryID       int                        `json:"category_id"`
+	Name             string                     `json:"name"`
+	Price            float64                    `json:"price"`
+	Amount           float64                    `json:"amount"`
+	Attributes       []ProductAttributesRequest `json:"attributes"`
 }
 
 type ProductUpdateRequest struct {
@@ -119,6 +125,30 @@ func validateAttributes[T any](
 	}
 }
 
+func validateProductImageSize(
+	errors apperrors.ValidationErrors,
+	field string,
+	value []byte,
+	message string,
+) {
+	if len(value) > ImgSize {
+		errors[field] = append(errors[field], message)
+
+		return
+	}
+}
+
+func validateProductImageName(
+	errors apperrors.ValidationErrors,
+	field string,
+	value string,
+) {
+	if value == "" {
+		errors[field] = append(errors[field], "O nome do arquivo de imagem deve ser informado")
+		return
+	}
+}
+
 func (p ProductRequest) Validated() apperrors.ValidationErrors {
 	errors := apperrors.ValidationErrors{}
 
@@ -129,6 +159,7 @@ func (p ProductRequest) Validated() apperrors.ValidationErrors {
 		errors, "price", p.Price,
 		"O preço do produto deve ser maior que zero.",
 	)
+
 	validatePositiveNumber(
 		errors, "amount", p.Amount,
 		"A qtde do produto deve ser maior que zero.",
@@ -139,6 +170,30 @@ func (p ProductRequest) Validated() apperrors.ValidationErrors {
 			return a.AttributeDefinitionID, a.Value, false
 		},
 	)
+
+	if p.ProductImage != nil {
+		image := *p.ProductImage
+
+		if len(image) == 0 {
+			errors["product_iamge"] = append(
+				errors["product_iamge"],
+				"O arquivo de imagem está vazio",
+			)
+		}
+
+		validateProductImageSize(
+			errors,
+			"product_image",
+			image,
+			"A imagem do produto deve ter no máximo 3 MB.",
+		)
+
+		validateProductImageName(
+			errors,
+			"product_image_name",
+			strings.TrimSpace(p.ProductImageName),
+		)
+	}
 
 	return errors
 }

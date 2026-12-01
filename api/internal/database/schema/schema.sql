@@ -2,15 +2,15 @@ DROP SCHEMA public CASCADE;
 
 CREATE SCHEMA public;
 
-CREATE TABLE public.users (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
-    cpf VARCHAR(11) NOT NULL,
-    login VARCHAR(255) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+-- CREATE TABLE public.users (
+--     id SERIAL PRIMARY KEY,
+--     name VARCHAR(255) NOT NULL,
+--     cpf VARCHAR(11) NOT NULL,
+--     login VARCHAR(255) NOT NULL UNIQUE,
+--     password VARCHAR(255) NOT NULL,
+--     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+--     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+-- );
 
 CREATE TABLE public.categories (
     id SERIAL PRIMARY KEY,
@@ -22,6 +22,8 @@ CREATE TABLE public.categories (
 
 CREATE TABLE public.products (
     id SERIAL PRIMARY KEY,
+    product_image_type VARCHAR(20) NOT NULL CHECK (product_image_type IN ('jpeg', 'png')),
+    product_image BYTEA NULL,
     category_id INTEGER NOT NULL REFERENCES public.categories(id),
     name VARCHAR(255) NOT NULL,
     price NUMERIC(12, 2) NOT NULL CHECK (price >= 0),
@@ -128,6 +130,9 @@ CREATE TABLE public.payment_forms (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()   
 );
+
+INSERT INTO public.payment_forms (name)
+VALUES ('Dinheiro', 'PIX', 'Cartão');
 
 CREATE TABLE public.orders (
     id SERIAL PRIMARY KEY,

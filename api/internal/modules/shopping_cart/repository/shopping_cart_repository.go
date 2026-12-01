@@ -458,10 +458,9 @@ func (s *ShoppingCartRepository) TransformOrder(ctx context.Context, tx pgx.Tx, 
 	if err := tx.QueryRow(
 		ctx,
 		`
-			INSERT INTO orders(shopping_cart_id, discount, freight, sub_total, total)
+			INSERT INTO orders (shopping_cart_id, discount, freight, sub_total, total)
 			VALUES($1, $2, $3, $4, $5)
-			RETURNING
-				id
+			RETURNING id
 		`,
 		shoppingCartID,
 		payload.Discount,
