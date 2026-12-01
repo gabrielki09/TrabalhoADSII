@@ -269,34 +269,6 @@ const nomesCategorias = {
   estilo: 'Estilo (roupas)'
 };
 
-// foto = palavra usada para buscar a imagem
-const produtos = [
-  { categoria: 'comidas', foto: 'soba', nome: 'Macarrão Japonês', img: 'https://2519.cdn.simplo7.net/static/2519/sku/massas-macarrao-shirataki-macarrao-japones-shirataki-shiro-branco-300-gramas-1466085661792.jpg', resumo: 'Soba artesanal, 500 g.', preco: 24.90, sobre: 'Massa de trigo-sarraceno que cozinha em 4 minutos. Boa com caldo quente ou servida fria.' },
-  { categoria: 'comidas', foto: 'matcha', nome: 'Chá Verde Matcha', img: 'https://www.itoen.co.jp/wp-content/uploads/2025/10/2501002-matcha-LOVE_macha-main-scaled.jpg', resumo: 'Pó fino para cerimônia, lata de 100 g.', preco: 59.90, sobre: 'Chá em pó de sabor suave, usado nas cerimônias japonesas. Misture com água quente e bata com o batedor.' },
-  { categoria: 'comidas', foto: 'udon',  nome: 'Macarrão Udon', img: 'https://alfaalimentos.com.br/wp-content/uploads/2026/01/Udon-Site4tiny_resultado.webp', resumo: 'Udon grosso e macio, 400 g.', preco: 19.90, precoAntigo: 26.90, promocao: true, sobre: 'Massa de trigo grossa e macia, típica do Japão. Cozinha em 10 minutos e vai bem em sopas e refogados.' },
-  { categoria: 'comidas', foto: 'sushi', nome: 'Kit Sushi Completo', img: 'https://a-static.mlcdn.com.br/%7Bw%7Dx%7Bh%7D/kit-sushi-completo-10-pecas-com-faca-esteira-hashi-tigelas-e-molde-nigiri-wincy/cattyexpress/1nagano/748f44e48f39121ff749187f58ec72f2.jpeg', resumo: 'Arroz, nori, wasabi e esteira de bambu.', preco: 79.00, sobre: 'Tem tudo para fazer sushi em casa. Rende cerca de 6 porções.' },
-  { categoria: 'comidas', foto: 'mochi', nome: 'Mochi Sortidos', img: 'https://down-br.img.susercontent.com/file/br-11134207-820ma-mt8oq9d4v20y7d', resumo: 'Caixa com 12 doces de arroz.', preco: 36.00, sobre: 'Doces macios de arroz com recheios variados, como feijão doce e matcha.' },
-  { categoria: 'moveis', foto: 'shoji', nome: 'Biombo Shoji', img: 'https://http2.mlstatic.com/D_NQ_NP_984844-MLB111031510345_042026-O-6-biombos-oriental-japones-divisor-com-rodinhas-painel-cp.webp', resumo: 'Madeira e papel de arroz, 3 painéis.', preco: 890.00, sobre: 'Divisória com moldura de madeira e papel de arroz, que deixa a luz passar e divide o ambiente.' },
-  { categoria: 'moveis', foto: 'futon', nome: 'Futon Tradicional', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTKD6mfkoAG9lzMh-qvEx2VTXDn1oHYfHBSJP2uuN4n8Yeut03n9gKLjtKC&s=10', resumo: 'Colchão dobrável de algodão.', preco: 1250.00, sobre: 'Colchão de algodão que dobra e guarda no armário durante o dia.' },
-  { categoria: 'moveis', foto: 'tatami', nome: 'Cadeira Zaisu', img: 'https://m.media-amazon.com/images/I/81hXh5CssqL._AC_UF350,350_QL80_.jpg', resumo: 'Assento baixo com encosto, em bambu.', preco: 340.00, sobre: 'Cadeira sem pés, própria para sentar no chão com conforto.' },
-  { categoria: 'moveis', foto: 'chabudai', nome: 'Mesa Baixa Chabudai', img: 'https://m.media-amazon.com/images/I/51QtJ6zXmjL.jpg', resumo: 'Mesa de centro em madeira escura.', preco: 1480.00, sobre: 'Mesa baixa usada nas refeições japonesas, para sentar no chão ou em almofadas.' },
-  { categoria: 'decoracoes', foto: 'lantern', nome: 'Lanterna de Papel', img: 'https://2519.cdn.simplo7.net/static/2519/sku/10436766608Kit-Lumin%C3%A1ria-Japonesa-Chinesa-Oriental-4Modelos-30cm-Papel-1.jpg', resumo: 'Vermelha, com moldura de bambu.', preco: 45.00, sobre: 'Lanterna dobrável que deixa a luz do ambiente mais aconchegante.' },
-  { categoria: 'decoracoes', foto: 'bonsai', nome: 'Bonsai Sakura', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD4cKbENdr-F87iC8TF_L8mIbVcIL7WKePATwipK06344XCq4IOH08Bxk&s=10', resumo: 'Cerejeira em vaso de cerâmica.', preco: 210.00, sobre: 'Cerejeira em miniatura. Gosta de luz indireta e pouca água.' },
-  { categoria: 'decoracoes', foto: 'manekineko', nome: 'Maneki-neko', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVY1k_1t3wX5IMkaDbXrWBtWdK3ML3iOtb4saf4txgrl4tqn8yccfMg5g&s=10', resumo: 'Gato da sorte em porcelana.', preco: 69.90, sobre: 'O gato da sorte japonês. Diz a tradição que atrai clientes e prosperidade.' },
-  { categoria: 'decoracoes', foto: 'porcelain', nome: 'Vaso Azul e Branco', resumo: 'Porcelana estilo dinastia Ming.', preco: 320.00, sobre: 'Porcelana pintada em azul sobre branco, inspirada na cerâmica chinesa antiga.' },
-  { categoria: 'estilo', foto: 'kimono', nome: 'Kimono de Seda', resumo: 'Estampa de flores de cerejeira.', preco: 480.00, sobre: 'Roupa tradicional japonesa em seda, com faixa obi. Tamanho único.' },
-  { categoria: 'estilo', foto: 'yukata', nome: 'Yukata de Verão', resumo: 'Algodão leve, acompanha obi.', preco: 220.00, sobre: 'Quimono leve de algodão, usado no verão e em festivais.' },
-  { categoria: 'estilo', foto: 'qipao', nome: 'Qipao (Cheongsam)', resumo: 'Vestido tradicional chinês em cetim.', preco: 350.00, sobre: 'Vestido justo chinês de gola alta, em cetim. Tamanhos P, M e G.' },
-  { categoria: 'estilo', foto: 'geta', nome: 'Sandália Geta', resumo: 'Madeira e tira de tecido.', preco: 130.00, sobre: 'Sandália japonesa de madeira com tira de tecido. Do 35 ao 42.' }
-];
-
-// Cada produto recebe um id (a posição na lista) e o endereço da foto
-produtos.forEach((p, i) => {
-  p.id = i;
-    p.img = p.img || `https://loremflickr.com/400/300/${p.foto}?lock=${i + 1}`;
-});
-
-
 // ================= ESTADO =================
 let categoriaAtual = 'todos';
 let carrinho = {};        // { idDoProduto: quantidade }
