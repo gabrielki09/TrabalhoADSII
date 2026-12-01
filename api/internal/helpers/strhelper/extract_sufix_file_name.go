@@ -11,8 +11,7 @@ func GetSufixFileName(fileName string) productmodel.ProductImageTypes {
 	logger.Info("GetSufixFileName - called")
 	logger.Info("Parametro recebido:", "fileName", fileName)
 
-	var extension productmodel.ProductImageTypes
-	strExtension := strings.TrimPrefix(filepath.Ext(fileName), ".")
+	strExtension := strings.ToLower(strings.TrimPrefix(filepath.Ext(fileName), "."))
 
 	logger.Info("Extensão extraida:", "strExtension", strExtension)
 
@@ -21,14 +20,13 @@ func GetSufixFileName(fileName string) productmodel.ProductImageTypes {
 		return ""
 	}
 
-	extension = productmodel.ProductImageTypes(strExtension)
+	logger.Info("Extensão a ser retornada:", "strExtension", strExtension)
+	switch strExtension {
+	case "jpeg":
+		return productmodel.JPEG
 
-	logger.Info("Extensão a ser retornada:", "extension", extension)
-	switch extension {
-	case productmodel.JPEG,
-		productmodel.PNG:
-
-		return extension
+	case "png":
+		return productmodel.PNG
 
 	default:
 		return ""
