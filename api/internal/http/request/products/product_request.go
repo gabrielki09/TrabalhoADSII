@@ -37,6 +37,9 @@ type ProductRequest struct {
 }
 
 type ProductUpdateRequest struct {
+	ProductImageType productmodel.ProductImageTypes
+	ProductImageName string                     `json:"product_image_name"`
+	ProductImage     *[]byte                    `json:"product_image"`
 	CategoryID *int                              `json:"category_id"`
 	Name       *string                           `json:"name"`
 	Price      *float64                          `json:"price"`
@@ -225,6 +228,30 @@ func (p ProductUpdateRequest) Validated() apperrors.ValidationErrors {
 			func(a ProductAttributesUpdateRequest) (int, json.RawMessage, bool) {
 				return a.AttributeDefinitionID, a.Value, a.Delete
 			},
+		)
+	}
+
+		if p.ProductImage != nil {
+		image := *p.ProductImage
+
+		if len(image) == 0 {
+			errors["product_iamge"] = append(
+				errors["product_iamge"],
+				"O arquivo de imagem está vazio",
+			)
+		}
+
+		validateProductImageSize(
+			errors,
+			"product_image",
+			image,
+			"A imagem do produto deve ter no máximo 3 MB.",
+		)
+
+		validateProductImageName(
+			errors,
+			"product_image_name",
+			strings.TrimSpace(p.ProductImageName),
 		)
 	}
 

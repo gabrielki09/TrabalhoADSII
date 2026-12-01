@@ -33,6 +33,8 @@ func (p *ProductRepository) GetAll(ctx context.Context) ([]productmodel.ProductM
 		`
 			SELECT 
 				id,
+				product_image_type,
+				product_image,
 				category_id,
 				name,
 				price,
@@ -59,6 +61,8 @@ func (p *ProductRepository) GetAll(ctx context.Context) ([]productmodel.ProductM
 
 		if err := productsRows.Scan(
 			&product.ID,
+			&product.ProductImageType,
+			&product.ProductImage,
 			&product.CategoryID,
 			&product.Name,
 			&product.Price,
@@ -198,6 +202,8 @@ func (p *ProductRepository) FindById(ctx context.Context, productID int) (*produ
 		`
 			SELECT 
 				id,
+				product_image_type,
+				product_image,
 				category_id,
 				name,
 				price,
@@ -213,6 +219,8 @@ func (p *ProductRepository) FindById(ctx context.Context, productID int) (*produ
 		productID,
 	).Scan(
 		&product.ID,
+		&product.ProductImageType,
+		&product.ProductImage,
 		&product.CategoryID,
 		&product.Name,
 		&product.Price,
@@ -245,10 +253,12 @@ func (p *ProductRepository) Update(
 		`
 			UPDATE products
 			SET
-				category_id = COALESCE($2::integer, category_id),
-				name = COALESCE($3::varchar, name),
-				price = COALESCE($4::numeric, price),
-				amount = COALESCE($5::numeric, amount),
+				product_image_type = COALESCE($2, product_image_type),
+				product_image = COALESCE($3, product_image),
+				category_id = COALESCE($4::integer, category_id),
+				name = COALESCE($5::varchar, name),
+				price = COALESCE($6::numeric, price),
+				amount = COALESCE($7::numeric, amount),
 				updated_at = now()
 			WHERE
 					id = $1 AND deleted_at IS NULL
@@ -262,6 +272,8 @@ func (p *ProductRepository) Update(
 				updated_at
 		`,
 		productID,
+		payload.ProductImageType,
+		payload.ProductImage,
 		payload.CategoryID,
 		payload.Name,
 		payload.Price,
@@ -418,6 +430,8 @@ func (p *ProductRepository) FindForUpdate(ctx context.Context, productID int) (*
 		`
 			SELECT 
 				id,
+				product_image_type,
+				product_image,
 				category_id,
 				name,
 				price,
@@ -434,6 +448,8 @@ func (p *ProductRepository) FindForUpdate(ctx context.Context, productID int) (*
 		productID,
 	).Scan(
 		&product.ID,
+		&product.ProductImageType,
+		&product.ProductImage,
 		&product.CategoryID,
 		&product.Name,
 		&product.Price,
