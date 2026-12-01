@@ -7,11 +7,13 @@ import (
 
 func ToProductResponse(p productmodel.ProductModel) productresponse.ProductResponse {
 	return productresponse.ProductResponse{
-		ID:         p.ID,
-		CategoryID: p.CategoryID,
-		Name:       p.Name,
-		Price:      p.Price,
-		Amount:     p.Amount,
+		ID:               p.ID,
+		ProductImageType: p.ProductImageType,
+		ProductImage:     p.ProductImage,
+		CategoryID:       p.CategoryID,
+		Name:             p.Name,
+		Price:            p.Price,
+		Amount:           p.Amount,
 		// Attribute:  p.Attribute,
 		CreatedAt: p.CreatedAt,
 		UpdatedAt: p.UpdatedAt,

@@ -156,6 +156,16 @@ func (s *ProductService) Update(
 		func(tx pgx.Tx) error {
 			var err error
 
+			imageType := strhelper.GetSufixFileName(payload.ProductImageName)
+			
+			if imageType == "" {
+				return apperrors.NewValidationError(apperrors.ValidationErrors{
+					"product_image_name": {"Não foi possível extrair o tipo do arquivo."},
+				})
+			}
+
+			payload.ProductImageType = imageType
+
 			product, err = s.repository.Update(ctx, tx, payload, productID)
 			if err != nil {
 				return err

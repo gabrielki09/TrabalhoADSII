@@ -8,6 +8,7 @@ import (
 type ProductResponse struct {
 	ID               int                            `json:"id"`
 	ProductImageType productmodel.ProductImageTypes `json:"product_image_type"`
+	ProductImage     []byte                         `json:"product_image"`
 	CategoryID       int                            `json:"category_id"`
 	Name             string                         `json:"name"`
 	Price            float64                        `json:"price"`
