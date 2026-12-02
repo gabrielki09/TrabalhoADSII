@@ -90,15 +90,17 @@ func (s *ProductService) Create(ctx context.Context, payload productsrequest.Pro
 	err = transactionhelper.WithTransaction(ctx, s.db, func(tx pgx.Tx) error {
 		var err error
 
-		imageType := strhelper.GetSufixFileName(payload.ProductImageName)
+		if payload.ProductImage != nil {
+			imageType := strhelper.GetSufixFileName(payload.ProductImageName)
 
-		if imageType == "" {
-			return apperrors.NewValidationError(apperrors.ValidationErrors{
-				"product_image_name": {"Não foi possível extrair o tipo do arquivo."},
-			})
+			if imageType == "" {
+				return apperrors.NewValidationError(apperrors.ValidationErrors{
+					"product_image_name": {"Não foi possível extrair o tipo do arquivo."},
+				})
+			}
+
+			payload.ProductImageType = imageType
 		}
-
-		payload.ProductImageType = imageType
 
 		product, err = s.repository.Create(ctx, tx, payload)
 		if err != nil {
@@ -156,15 +158,17 @@ func (s *ProductService) Update(
 		func(tx pgx.Tx) error {
 			var err error
 
-			imageType := strhelper.GetSufixFileName(payload.ProductImageName)
-			
-			if imageType == "" {
-				return apperrors.NewValidationError(apperrors.ValidationErrors{
-					"product_image_name": {"Não foi possível extrair o tipo do arquivo."},
-				})
-			}
+			if payload.ProductImage != nil {
+				imageType := strhelper.GetSufixFileName(payload.ProductImageName)
 
-			payload.ProductImageType = imageType
+				if imageType == "" {
+					return apperrors.NewValidationError(apperrors.ValidationErrors{
+						"product_image_name": {"Não foi possível extrair o tipo do arquivo."},
+					})
+				}
+
+				payload.ProductImageType = imageType
+			}
 
 			product, err = s.repository.Update(ctx, tx, payload, productID)
 			if err != nil {
