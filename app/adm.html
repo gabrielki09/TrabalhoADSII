@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Oriental System</title>
+    <link rel="icon" type="image/png"
+        href="https://media.istockphoto.com/id/1190591888/pt/vetorial/red-chinese-happiness-and-longevity-symbol.jpg?s=170667a&w=0&k=20&c=5ao83_gC12oIEZ4lxFapP39kIm1pdDpK2xIe3nVEsuU=">
+
+    <style>
+        :root {
+            --vermelho: #c8102e;
+            --vinho: #8f0b20;
+            --vermelho-claro: #eb4049;
+            --dourado: #d4a537;
+            --fundo: #fbf5ec;
+            --texto: #2a1215;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            margin: 0;
+            font-family: Cambria, Georgia, serif;
+            background: var(--fundo);
+            color: var(--texto);
+        }
+
+        h2 {
+            color: var(--vinho);
+            margin-top: 0;
+        }
+
+        hr {
+            border: 0;
+            border-top: 2px solid var(--vermelho-claro);
+            margin: 32px 0;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 14px;
+            background: var(--vermelho);
+            color: #fff;
+        }
+
+        button:hover {
+            background: var(--vinho);
+        }
+
+        button.claro {
+            background: #fff;
+            color: var(--vermelho);
+            border: 2px solid var(--vermelho);
+        }
+
+        /* ================= TOPO ================= */
+        header {
+            padding: 14px 24px;
+            background: var(--vermelho);
+            color: #fff;
+            border-bottom: 4px solid var(--dourado);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        /* ================= MENU LATERAL ================= */
+        .layout {
+            display: flex;
+        }
+
+        nav {
+            width: 200px;
+            padding: 16px;
+            background: var(--vinho);
+        }
+
+        nav button {
+            display: block;
+            width: 100%;
+            margin-bottom: 6px;
+            text-align: left;
+            font-size: 18px;
+            background: none;
+        }
+
+        nav button:hover,
+        nav button.ativo {
+            background: var(--vermelho);
+        }
+
+        nav hr {
+            border: 0;
+            border-top: 1px solid var(--vermelho-claro);
+            margin: 10px 0;
+        }
+
+        nav button.novo {
+            background: var(--dourado);
+            color: var(--texto);
+        }
+
+        #menuCategorias {
+            display: contents;
+        }
+
+        main {
+            flex: 1;
+            padding: 24px;
+        }
+
+        /* ================= PRODUTOS ================= */
+        #listaProdutos {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            border-top: 5px solid var(--vermelho);
+            box-shadow: 0 4px 10px rgba(185, 44, 44, .3);
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .card div {
+            padding: 12px;
+        }
+
+        .card img {
+            display: block;
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .card h3 {
+            margin: 0 0 6px;
+            font-size: 18px;
+        }
+
+        .card b {
+            color: var(--vermelho);
+            font-size: 20px;
+        }
+
+        .card small {
+            display: block;
+            margin-bottom: 4px;
+            color: #777;
+        }
+
+        .card .foto {
+            height: 150px;
+            padding: 0;
+            display: grid;
+            place-items: center;
+            font-size: 56px;
+            background: #f6e3e3;
+        }
+
+        .card .acoes {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            padding: 0 12px 12px;
+        }
+
+        .acoes button {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+
+        /* ================= AVISOS ================= */
+        .msg {
+            padding: 10px 12px;
+            margin: 0 0 12px;
+            border-radius: 8px;
+        }
+
+        .msg.ok {
+            background: #e6f4ea;
+            border: 2px solid #2e7d32;
+        }
+
+        .msg.erro {
+            background: #fde8ea;
+            border: 2px solid var(--vermelho);
+        }
+
+        /* ================= SOBRE A LOJA ================= */
+        .sobre {
+            max-width: 720px;
+        }
+
+        .sobre p {
+            font-size: 18px;
+        }
+
+        .sobre h2 {
+            font-size: 26px;
+        }
+
+        /* ================= JANELAS ================= */
+        dialog {
+            width: 90%;
+            max-width: 380px;
+            padding: 24px;
+            border: 0;
+            border-top: 6px solid var(--vermelho);
+            border-radius: 14px;
+        }
+
+        dialog::backdrop {
+            background: rgba(0, 0, 0, .6);
+        }
+
+        dialog input {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0 12px;
+            font: inherit;
+            border: 2px solid #e2c3c3;
+            border-radius: 8px;
+        }
+
+        dialog.largo {
+            max-width: 520px;
+        }
+
+        dialog label,
+        dialog legend {
+            display: block;
+            font-size: 15px;
+        }
+
+        dialog input[type=checkbox] {
+            width: auto;
+        }
+
+        dialog select {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0 12px;
+            font: inherit;
+            border: 2px solid #e2c3c3;
+            border-radius: 8px;
+        }
+
+        dialog fieldset {
+            margin: 0 0 12px;
+            border: 2px dashed var(--dourado);
+            border-radius: 8px;
+        }
+
+        .attr-novo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 8px;
+        }
+
+        #previewImagem {
+            display: block;
+            max-width: 100%;
+            max-height: 140px;
+            margin: 0 0 12px;
+            border-radius: 8px;
+        }
+
+        /* ================= RODAPÉ ================= */
+        footer {
+            padding: 28px 24px;
+            background: var(--texto);
+            color: #f1dcc0;
+            border-top: 4px solid var(--vermelho);
+        }
+
+        footer h3 {
+            margin: 0 0 8px;
+            color: #fff;
+        }
+
+        footer p {
+            margin: 0 0 10px;
+            line-height: 1.5;
+        }
+
+        footer img {
+            width: 40px;
+            height: 40px;
+            margin: 6px 12px 0 0;
+            padding: 3px;
+            background: #fff;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        footer .copyright {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 14px;
+            opacity: .7;
+        }
+
+        /* ================= CELULAR ================= */
+        @media (max-width: 700px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            nav {
+                width: 100%;
+                display: flex;
+                gap: 6px;
+                overflow-x: auto;
+            }
+
+            nav button {
+                width: auto;
+                margin: 0;
+                white-space: nowrap;
+            }
+
+            nav hr {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>東 Oriental System</h1>
+    </header>
+
+    <div class="layout">
+        <nav id="menu">
+            <button class="ativo" data-cat="todos">🏯 Todos</button>
+            <span id="menuCategorias"></span>
+            <hr>
+            <button class="novo" id="btnNovoProduto">➕ Cadastrar produto</button>
+            <button class="novo" id="btnNovaCategoria">➕ Cadastrar categoria</button>
+        </nav>
+
+        <main>
+            <p id="aviso" class="msg" hidden></p>
+
+            <h2 id="titulo">Todos os produtos</h2>
+            <div id="listaProdutos"></div>
+
+            <hr>
+
+            <section class="sobre">
+                <h2>Sobre a loja</h2>
+                <p>A Oriental System reúne produtos selecionados da China, do Japão e da Coreia: móveis que trazem calma
+                    para a
+                    casa, ingredientes para a cozinha do dia a dia e peças decorativas feitas à mão.</p>
+                <p>Cada item é escolhido pensando em quem quer levar um pouco da cultura oriental para o seu espaço.</p>
+            </section>
+        </main>
+    </div>
+
+    <!-- ================= JANELAS ================= -->
+    <dialog id="janelaCategoria">
+        <h2>Cadastrar categoria</h2>
+        <form id="formCategoria">
+            <label>Nome <input name="nome" maxlength="100" required placeholder="Ex.: Móveis"></label>
+            <p class="msg" hidden></p>
+            <button>Salvar categoria</button>
+            <button type="button" class="claro" data-fechar>Cancelar</button>
+        </form>
+    </dialog>
+
+    <!-- Mesma janela para cadastrar e alterar produto -->
+    <dialog id="janelaCadastro" class="largo">
+        <h2 id="tituloCadastro">Cadastrar produto</h2>
+        <form id="formProduto">
+            <input type="hidden" name="edicao">
+            <label>Categoria <select name="categoria" required></select></label>
+            <label>Nome <input name="nome" maxlength="100" required></label>
+            <label>Preço (R$) <input name="preco" type="number" min="0.01" step="0.01" required></label>
+            <label>Estoque <input name="estoque" type="number" min="0.01" step="0.01" required></label>
+
+            <label>Imagem (PNG ou JPEG, até 5 MB)
+                <input name="imagem" type="file" accept="image/png,image/jpeg">
+            </label>
+            <img id="previewImagem" alt="Pré-visualização da imagem" hidden>
+
+            <fieldset>
+                <legend>Atributos da categoria</legend>
+                <div id="attrCategoria"></div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Atributos novos deste produto</legend>
+                <div id="attrNovos"></div>
+                <button type="button" class="claro" id="btnAddAttr">+ Adicionar atributo</button>
+            </fieldset>
+
+            <p class="msg" hidden></p>
+            <button>Salvar produto</button>
+            <button type="button" class="claro" data-fechar>Cancelar</button>
+        </form>
+    </dialog>
+
+    <footer>
+        <h3>Fale com a gente</h3>
+        <p>Atendimento por WhatsApp e redes sociais.</p>
+        <a href="https://wa.me/5549998347174" target="_blank"><img
+                src="https://static.whatsapp.net/rsrc.php/yd/r/PfkSLByWV8O.webp" alt="WhatsApp"></a>
+        <a href="https://www.instagram.com/andressa.franz?igsh=MTNhMXAzMGw3bWR0Yg%3D%3D&utm_source=qr"
+            target="_blank"><img
+                src="https://tse2.mm.bing.net/th/id/OIP.A_QLZ7Y9nBwaWnkhCbvGmQHaHZ?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
+                alt="Instagram"></a>
+        <a href="https://www.linkedin.com/in/andressa-franzosi-a877b4345/" target="_blank"><img
+                src="https://static.licdn.com/sc/h/eahiplrwoq61f4uan012ia17i" alt="LinkedIn"></a>
+        <a href="https://github.com/dessa-coding" target="_blank"><img src="https://github.com/fluidicon.png"
+                alt="GitHub"></a>
+        <p class="copyright">© 2026 Oriental System. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        // ================= API =================
+        // Sirva o front por http://127.0.0.1:5500 (ou 9000/9090/5000): são as origens liberadas no CORS.
+        const API_URL = 'https://trabalhoadsii-api.vercel.app/api';
+
+        // corpo pode ser objeto (vira JSON) ou FormData (multipart, usado no produto com imagem)
+        async function req(metodo, caminho, corpo) {
+            const opcoes = { method: metodo };
+            if (corpo instanceof FormData) {
+                opcoes.body = corpo; // o navegador define o Content-Type com o boundary
+            } else if (corpo !== undefined) {
+                opcoes.headers = { 'Content-Type': 'application/json' };
+                opcoes.body = JSON.stringify(corpo);
+            }
+            const resp = await fetch(API_URL + caminho, opcoes);
+            const json = await resp.json().catch(() => ({}));
+            if (!resp.ok || json.success === false) {
+                throw { status: resp.status, mensagem: json.message || 'Erro inesperado.', detalhes: json.error };
+            }
+            return json.data;
+        }
+
+        // 422 -> error = { campo: ["msg"] }   400 -> { message, fields }   outros -> { error }
+        function textoErro(e) {
+            console.log('aaaaaaaaaaaaaaaa', e);
+
+            if (!e.mensagem) return `Não foi possível falar com a API (${API_URL}). Ela está rodando e o CORS libera esta origem?`;
+            const d = e.detalhes || {};
+            const campos = d.fields || (e.status === 422 ? d : null);
+            if (campos) {
+                return e.mensagem + ' ' + Object.entries(campos).map(([c, m]) => `${c}: ${[].concat(m).join(' ')}`).join(' | ');
+            }
+            return [e.mensagem, d.error || d.details].filter(Boolean).join(' ');
+        }
+
+        // ================= AJUDAS E ESTADO =================
+        const $ = s => document.querySelector(s);
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+        const formatarPreco = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        const nomeCategoria = id => (categorias.find(c => c.id === id) || {}).name || '';
+        // GET /products/{id}/image — o "?v=" evita imagem antiga em cache depois de alterar
+        const urlImagem = p => `${API_URL}/products/${p.id}/image?v=${encodeURIComponent(p.updated_at)}`;
+
+        let categorias = [], atributos = [], produtos = [];
+        let categoriaAtual = 'todos'; // 'todos' ou o id da categoria
+
+        function mostrar(el, texto, erro) {
+            el.textContent = texto;
+            el.className = 'msg ' + (erro ? 'erro' : 'ok');
+            el.hidden = false;
+        }
+
+        async function executar(acao, el) {
+            try { await acao(); }
+            catch (e) { mostrar(el, textoErro(e), true); }
+        }
+
+        // A API devolve data = null quando a lista está vazia, por isso o "|| []".
+        async function carregar() {
+            categorias = (await req('GET', '/categories')) || [];
+            produtos = (await req('GET', '/products')) || [];
+            atributos = (await req('GET', '/attribute-definitions')) || [];
+            desenharMenu();
+            mostrarProdutos();
+            preencherCategorias();
+        }
+
+        // ================= MENU E CARDS =================
+        function desenharMenu() {
+            $('#menuCategorias').innerHTML = categorias.map(c => `<button data-cat="${c.id}">${esc(c.name)}</button>`).join('');
+            $('#menu').querySelectorAll('[data-cat]').forEach(b =>
+                b.classList.toggle('ativo', b.dataset.cat === String(categoriaAtual)));
+        }
+
+        function criarCard(p) {
+            const foto = p.product_image_name
+                ? `<img src="${urlImagem(p)}" alt="${esc(p.name)}">`
+                : '<div class="foto">🏮</div>';
+            return `
+    <div class="card" data-id="${p.id}">
+      ${foto}
+      <div>
+        <small>${esc(nomeCategoria(p.category_id))}</small>
+        <h3>${esc(p.name)}</h3>
+        <b>${formatarPreco(p.price)}</b>
+        <small>Estoque: ${p.amount}</small>
+      </div>
+      <div class="acoes">
+        <button class="claro" data-acao="alterar">Alterar</button>
+        <button data-acao="excluir">Excluir</button>
+      </div>
+    </div>`;
+        }
+
+        function mostrarProdutos() {
+            $('#titulo').textContent = categoriaAtual === 'todos' ? 'Todos os produtos' : nomeCategoria(categoriaAtual);
+            const lista = produtos.filter(p => categoriaAtual === 'todos' || p.category_id === categoriaAtual);
+            $('#listaProdutos').innerHTML = lista.map(criarCard).join('') ||
+                '<p>Nenhum produto cadastrado aqui ainda. Use "Cadastrar produto" no menu.</p>';
+        }
+
+        $('#menu').onclick = e => {
+            const b = e.target.closest('button[data-cat]');
+            if (!b) return;
+            categoriaAtual = b.dataset.cat === 'todos' ? 'todos' : +b.dataset.cat;
+            desenharMenu();
+            mostrarProdutos();
+        };
+
+        $('#listaProdutos').onclick = e => {
+            const b = e.target.closest('button[data-acao]');
+            if (!b) return;
+            const p = produtos.find(x => x.id === +b.closest('.card').dataset.id);
+            if (b.dataset.acao === 'alterar') abrirEdicao(p);
+            else excluirProduto(p);
+        };
+
+        // Exclusão lógica: DELETE /products/delete/{id} só preenche deleted_at
+        function excluirProduto(p) {
+            if (!confirm(`Excluir "${p.name}"?`)) return;
+            executar(async () => {
+                await req('DELETE', `/products/delete/${p.id}`);
+                await carregar();
+                mostrar($('#aviso'), 'Produto excluído.');
+            }, $('#aviso'));
+        }
+
+        // ================= CADASTRAR CATEGORIA =================
+        $('#btnNovaCategoria').onclick = () => $('#janelaCategoria').showModal();
+
+        $('#formCategoria').onsubmit = e => {
+            e.preventDefault();
+            const form = e.target;
+            executar(async () => {
+                await req('POST', '/categories', { name: form.elements.nome.value.trim() });
+                form.reset();
+                form.querySelector('.msg').hidden = true;
+                $('#janelaCategoria').close();
+                await carregar();
+                mostrar($('#aviso'), 'Categoria cadastrada.');
+            }, form.querySelector('.msg'));
+        };
+
+        // ================= PRODUTO (CADASTRAR E ALTERAR) =================
+        const formProduto = $('#formProduto');
+        const campos = formProduto.elements;
+        const attrNovos = $('#attrNovos');
+        const preview = $('#previewImagem');
+
+        function preencherCategorias() {
+            const atual = campos.categoria.value;
+            campos.categoria.innerHTML = categorias.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+            if (atual) campos.categoria.value = atual;
+            atualizarAtributosCategoria();
+        }
+
+        // Atributos que já existem para a categoria escolhida: um campo por atributo, no tipo certo.
+        // Campo vazio = não envia (na alteração, o valor atual fica como está).
+        function atualizarAtributosCategoria() {
+            const cat = +campos.categoria.value;
+            $('#attrCategoria').innerHTML = atributos.filter(a => a.category_id === cat).map(a => {
+                const dados = `data-def="${a.id}" data-tipo="${a.data_type}"`;
+                const campo = a.data_type === 'boolean'
+                    ? `<input type="checkbox" ${dados}>`
+                    : `<input type="${a.data_type === 'number' ? 'number' : 'text'}" step="any" ${dados}>`;
+                return `<label>${esc(a.name)} ${campo}</label>`;
+            }).join('') || '<small>Esta categoria não tem atributos fixos.</small>';
+        }
+
+        function lerAtributosCategoria() {
+            return [...document.querySelectorAll('#attrCategoria [data-def]')].flatMap(el => {
+                const tipo = el.dataset.tipo, id = +el.dataset.def;
+                if (tipo === 'boolean') return el.checked ? [{ attribute_definition_id: id, value: true }] : [];
+                if (!el.value.trim()) return [];
+                return [{ attribute_definition_id: id, value: tipo === 'number' ? Number(el.value) : el.value.trim() }];
+            });
+        }
+
+        // Atributos novos: nome + tipo + valor. A chave é gerada a partir do nome ("Cor da peça" -> "cor_da_peca").
+        function linhaAtributo() {
+            const div = document.createElement('div');
+            div.className = 'attr-novo';
+            div.innerHTML = `
+    <input data-f="name" maxlength="255" placeholder="Nome (ex.: Cor)">
+    <select data-f="type">
+      <option value="text">Texto</option>
+      <option value="number">Número</option>
+      <option value="boolean">Sim ou não</option>
+    </select>
+    <div data-f="campo"><input data-f="value" placeholder="Valor"></div>
+    <button type="button" class="claro" data-remover>Remover</button>`;
+            return div;
+        }
+
+        const chave = nome => nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+            .replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+
+        function lerNovos() {
+            return [...attrNovos.children].map(linha => {
+                const campo = f => linha.querySelector(`[data-f=${f}]`);
+                return { nome: campo('name').value.trim(), tipo: campo('type').value, bruto: campo('value').value.trim() };
+            }).filter(a => a.nome || a.bruto);
+        }
+
+        const converter = (tipo, bruto) => tipo === 'number' ? Number(bruto) : tipo === 'boolean' ? bruto === 'true' : bruto;
+
+        $('#btnAddAttr').onclick = () => attrNovos.append(linhaAtributo());
+        attrNovos.onclick = e => { const b = e.target.closest('[data-remover]'); if (b) b.closest('.attr-novo').remove(); };
+        attrNovos.onchange = e => {
+            if (e.target.dataset.f !== 'type') return;
+            const tipo = e.target.value;
+            e.target.closest('.attr-novo').querySelector('[data-f=campo]').innerHTML = tipo === 'boolean'
+                ? '<select data-f="value"><option value="true">Sim</option><option value="false">Não</option></select>'
+                : `<input data-f="value" type="${tipo === 'number' ? 'number' : 'text'}" step="any" placeholder="Valor">`;
+        };
+
+        campos.categoria.onchange = atualizarAtributosCategoria;
+
+        campos.imagem.onchange = () => {
+            const arquivo = campos.imagem.files[0];
+            if (!arquivo) return;
+            preview.src = URL.createObjectURL(arquivo);
+            preview.hidden = false;
+        };
+
+        function abrirJanelaProduto(titulo) {
+            formProduto.reset();
+            attrNovos.innerHTML = '';
+            formProduto.querySelector('.msg').hidden = true;
+            preview.hidden = true;
+            preview.removeAttribute('src');
+            $('#tituloCadastro').textContent = titulo;
+        }
+
+        $('#btnNovoProduto').onclick = () => {
+            if (!categorias.length) return mostrar($('#aviso'), 'Cadastre uma categoria antes de cadastrar produtos.', true);
+            abrirJanelaProduto('Cadastrar produto');
+            atualizarAtributosCategoria();
+            $('#janelaCadastro').showModal();
+        };
+
+        // Alterar: mesma janela, já com os dados do produto
+        function abrirEdicao(p) {
+            abrirJanelaProduto('Alterar produto');
+            campos.edicao.value = p.id;
+            campos.categoria.value = p.category_id;
+            campos.nome.value = p.name;
+            campos.preco.value = p.price;
+            campos.estoque.value = p.amount;
+            atualizarAtributosCategoria();
+            if (p.product_image_name) { preview.src = urlImagem(p); preview.hidden = false; }
+            $('#janelaCadastro').showModal();
+        }
+
+        formProduto.onsubmit = e => {
+            e.preventDefault();
+            const aviso = formProduto.querySelector('.msg');
+            const edicao = campos.edicao.value;
+
+            executar(async () => {
+                const novos = lerNovos();
+                if (novos.some(a => !a.nome || a.bruto === '' || (a.tipo === 'number' && isNaN(Number(a.bruto))))) {
+                    throw { mensagem: 'Preencha o nome e o valor de cada atributo novo (ou remova a linha).' };
+                }
+
+                const arquivo = campos.imagem.files[0];
+                if (arquivo && !['image/png', 'image/jpeg'].includes(arquivo.type)) {
+                    throw { mensagem: 'A imagem deve ser PNG ou JPEG.' };
+                }
+                if (arquivo && arquivo.size > 5 * 1024 * 1024) {
+                    throw { mensagem: 'A imagem deve ter no máximo 5 MB.' };
+                }
+
+                // 1) produto + imagem em multipart: product_image_name (nome) e product_image (arquivo)
+                const dados = new FormData();
+
+                const payload = {
+                    category_id: Number(campos.categoria.value),
+                    name: campos.nome.value.trim(),
+                    price: Number(campos.preco.value),
+                    amount: Number(campos.estoque.value)
+                };
+
+                if (arquivo) payload.product_image_name = arquivo.name;
+                const doCategoria = lerAtributosCategoria();
+                if (doCategoria.length) payload.attributes = JSON.stringify(doCategoria);
+
+                dados.append('payload', JSON.stringify(payload));
+
+                console.log('dados:', dados);
+                
+                if (arquivo) {
+                    dados.append('product_image', arquivo, arquivo.name);
+                }
+
+                const salvo = await req(edicao ? 'PUT' : 'POST', edicao ? `/products/${edicao}` : '/products', dados);
+                const id = salvo.product.id;
+
+                // 2) atributos novos (escopo: este produto) e valores num único PUT
+                try {
+                    const valores = [];
+                    for (const a of novos) {
+                        const def = await req('POST', '/attribute-definitions', {
+                            product_id: id, name: a.nome, key: chave(a.nome), data_type: a.tipo
+                        });
+                        valores.push({ attribute_definition_id: def.attribute_definition.id, value: converter(a.tipo, a.bruto) });
+                    }
+                    if (valores.length) await req('PUT', `/products/${id}`, { attributes: valores });
+                } catch (erro) {
+                    $('#janelaCadastro').close();
+                    await carregar();
+                    return mostrar($('#aviso'),
+                        `Produto #${id} salvo, mas os atributos novos falharam: ${textoErro(erro)}`, true);
+                }
+
+                $('#janelaCadastro').close();
+                await carregar();
+                mostrar($('#aviso'), edicao ? 'Produto alterado.' : 'Produto cadastrado.');
+            }, aviso);
+        };
+
+        // Qualquer botão com data-fechar fecha a janela onde está
+        document.querySelectorAll('[data-fechar]').forEach(botao => {
+            botao.onclick = () => botao.closest('dialog').close();
+        });
+
+        // ================= INÍCIO =================
+        executar(carregar, $('#aviso'));
+    </script>
+
+</body>
+
+</html>
