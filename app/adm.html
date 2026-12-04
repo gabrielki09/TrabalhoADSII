@@ -457,9 +457,7 @@
         }
 
         // 422 -> error = { campo: ["msg"] }   400 -> { message, fields }   outros -> { error }
-        function textoErro(e) {
-            console.log(e);
-            
+        function textoErro(e) {            
             if (!e.mensagem) return `Não foi possível falar com a API (${API_URL}). Ela está rodando e o CORS libera esta origem?`;
             const d = e.detalhes || {};
             const campos = d.fields || (e.status === 422 ? d : null);
@@ -720,8 +718,6 @@
                 if (doCategoria.length) payload.attributes = JSON.stringify(doCategoria);
 
                 dados.append('payload', JSON.stringify(payload));
-
-                console.log('dados:', dados);
                 
                 if (arquivo) {
                     dados.append('product_image', arquivo, arquivo.name);
