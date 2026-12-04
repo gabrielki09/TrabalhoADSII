@@ -33,8 +33,8 @@ func (p *ProductRepository) GetAll(ctx context.Context) ([]productmodel.ProductM
 		`
 			SELECT 
 				id,
-				COALESCE(product_image_type, null),
-				COALESCE(product_image, null),
+				COALESCE(product_image_type, '') AS product_image_type,
+				COALESCE(product_image, '\x'::bytea) AS product_image,
 				category_id,
 				name,
 				price,
@@ -202,8 +202,8 @@ func (p *ProductRepository) FindById(ctx context.Context, productID int) (*produ
 		`
 			SELECT 
 				id,
-				product_image_type,
-				product_image,
+				COALESCE(product_image_type, '') AS product_image_type,
+				COALESCE(product_image, '\x'::bytea) AS product_image,
 				category_id,
 				name,
 				price,
@@ -430,8 +430,8 @@ func (p *ProductRepository) FindForUpdate(ctx context.Context, productID int) (*
 		`
 			SELECT 
 				id,
-				product_image_type,
-				product_image,
+				COALESCE(product_image_type, '') AS product_image_type,
+				COALESCE(product_image, '\x'::bytea) AS product_image,
 				category_id,
 				name,
 				price,
