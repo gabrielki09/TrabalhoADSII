@@ -12,8 +12,6 @@ import (
 	"unicode/utf8"
 )
 
-const ImgSize = 3 * 1024 * 1024 // 3 MiB
-
 type ProductAttributesRequest struct {
 	AttributeDefinitionID int             `json:"attribute_definition_id"`
 	Value                 json.RawMessage `json:"value"`
@@ -38,13 +36,13 @@ type ProductRequest struct {
 
 type ProductUpdateRequest struct {
 	ProductImageType productmodel.ProductImageTypes
-	ProductImageName string                     `json:"product_image_name"`
-	ProductImage     *[]byte                    `json:"product_image"`
-	CategoryID *int                              `json:"category_id"`
-	Name       *string                           `json:"name"`
-	Price      *float64                          `json:"price"`
-	Amount     *float64                          `json:"amount"`
-	Attributes *[]ProductAttributesUpdateRequest `json:"attributes"`
+	ProductImageName string                            `json:"product_image_name"`
+	ProductImage     *[]byte                           `json:"product_image"`
+	CategoryID       *int                              `json:"category_id"`
+	Name             *string                           `json:"name"`
+	Price            *float64                          `json:"price"`
+	Amount           *float64                          `json:"amount"`
+	Attributes       *[]ProductAttributesUpdateRequest `json:"attributes"`
 }
 
 func validateCategoryID(errors apperrors.ValidationErrors, id int) {
@@ -134,7 +132,7 @@ func validateProductImageSize(
 	value []byte,
 	message string,
 ) {
-	if len(value) > ImgSize {
+	if len(value) > mxl.MAX_IMAGE_SIZE {
 		errors[field] = append(errors[field], message)
 
 		return
@@ -188,7 +186,7 @@ func (p ProductRequest) Validated() apperrors.ValidationErrors {
 			errors,
 			"product_image",
 			image,
-			"A imagem do produto deve ter no máximo 3 MB.",
+			"A imagem do produto deve ter no máximo 5 MB.",
 		)
 
 		validateProductImageName(
@@ -231,7 +229,7 @@ func (p ProductUpdateRequest) Validated() apperrors.ValidationErrors {
 		)
 	}
 
-		if p.ProductImage != nil {
+	if p.ProductImage != nil {
 		image := *p.ProductImage
 
 		if len(image) == 0 {

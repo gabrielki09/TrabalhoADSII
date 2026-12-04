@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"oriental-systems/internal/apperrors"
+	mxl "oriental-systems/internal/constants/max_len"
 	"oriental-systems/internal/helpers/getidpath"
 	"oriental-systems/internal/helpers/response"
 	"oriental-systems/internal/http/httpx"
@@ -14,11 +15,6 @@ import (
 	productresponse "oriental-systems/internal/http/response/products"
 	"oriental-systems/internal/logger"
 	"strings"
-)
-
-const (
-	maxImageSize = 3 * 1024 * 1024 // 3 MiB
-	maxBodySize  = 4 * 1024 * 1024 // 4 MiB
 )
 
 type ProductService interface {
@@ -60,9 +56,10 @@ func (p *ProductController) GetAll(w http.ResponseWriter, r *http.Request) {
 
 func (p *ProductController) Create(w http.ResponseWriter, r *http.Request) {
 
-	r.Body = http.MaxBytesReader(w, r.Body, maxBodySize)
+	//r.Body = http.MaxBytesReader(w, r.Body, mxl.MAX_BODY_SIZE)
+	r.Body = http.MaxBytesReader(w, r.Body, mxl.MAX_BODY_SIZE)
 
-	if err := r.ParseMultipartForm(maxBodySize); err != nil {
+	if err := r.ParseMultipartForm(mxl.MAX_BODY_SIZE); err != nil {
 		status := http.StatusBadRequest
 		var sizeErr *http.MaxBytesError
 
@@ -141,9 +138,9 @@ func (p *ProductController) Create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (p *ProductController) Update(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, maxBodySize)
+	r.Body = http.MaxBytesReader(w, r.Body, mxl.MAX_BODY_SIZE)
 
-	if err := r.ParseMultipartForm(maxBodySize); err != nil {
+	if err := r.ParseMultipartForm(mxl.MAX_BODY_SIZE); err != nil {
 		status := http.StatusBadRequest
 		var sizeErr *http.MaxBytesError
 
