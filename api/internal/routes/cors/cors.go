@@ -12,6 +12,12 @@ var allowedOrigins = map[string]bool{
 	"http://127.0.0.1:9090": true,
 	"http://127.0.0.1:5500": true,
 	"http://127.0.0.1:5000": true,
+
+	// vercel app front
+	"https://oriental-systems-front-482l1fbz5-gabrielk09s-projects.vercel.app": true,
+	"https://oriental-systems-front.vercel.app":                                true,
+	"https://oriental-systems-front.vercel.app/adm":                            true,
+	"https://oriental-systems-front.vercel.app/main":                           true,
 }
 
 func WithCORS(next http.Handler) http.Handler {

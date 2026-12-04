@@ -437,7 +437,6 @@
 
     <script>
         // ================= API =================
-        // Sirva o front por http://127.0.0.1:5500 (ou 9000/9090/5000): são as origens liberadas no CORS.
         const API_URL = 'https://trabalhoadsii-api.vercel.app/api';
 
         // corpo pode ser objeto (vira JSON) ou FormData (multipart, usado no produto com imagem)
@@ -458,9 +457,7 @@
         }
 
         // 422 -> error = { campo: ["msg"] }   400 -> { message, fields }   outros -> { error }
-        function textoErro(e) {
-            console.log('aaaaaaaaaaaaaaaa', e);
-
+        function textoErro(e) {            
             if (!e.mensagem) return `Não foi possível falar com a API (${API_URL}). Ela está rodando e o CORS libera esta origem?`;
             const d = e.detalhes || {};
             const campos = d.fields || (e.status === 422 ? d : null);
@@ -476,7 +473,6 @@
         const formatarPreco = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         const nomeCategoria = id => (categorias.find(c => c.id === id) || {}).name || '';
         // GET /products/{id}/image — o "?v=" evita imagem antiga em cache depois de alterar
-        const urlImagem = p => `${API_URL}/products/${p.id}/image?v=${encodeURIComponent(p.updated_at)}`;
 
         let categorias = [], atributos = [], produtos = [];
         let categoriaAtual = 'todos'; // 'todos' ou o id da categoria
@@ -509,13 +505,12 @@
                 b.classList.toggle('ativo', b.dataset.cat === String(categoriaAtual)));
         }
 
-        function criarCard(p) {
-            const foto = p.product_image_name
-                ? `<img src="${urlImagem(p)}" alt="${esc(p.name)}">`
-                : '<div class="foto">🏮</div>';
+        function criarCard(p) {    
+            const src = `data:${p.product_image_type === 'jpeg' ? 'image/jpeg' : `image/${p.product_image_type.toLowerCase()}`};base64,${p.product_image}`;
+
             return `
     <div class="card" data-id="${p.id}">
-      ${foto}
+      <img src=${src} alt="Foto do produto" width="200" ${p?.product_image ? null : 'hidden'} >
       <div>
         <small>${esc(nomeCategoria(p.category_id))}</small>
         <h3>${esc(p.name)}</h3>
@@ -723,8 +718,6 @@
                 if (doCategoria.length) payload.attributes = JSON.stringify(doCategoria);
 
                 dados.append('payload', JSON.stringify(payload));
-
-                console.log('dados:', dados);
                 
                 if (arquivo) {
                     dados.append('product_image', arquivo, arquivo.name);

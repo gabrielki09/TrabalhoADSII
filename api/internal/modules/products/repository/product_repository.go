@@ -33,8 +33,8 @@ func (p *ProductRepository) GetAll(ctx context.Context) ([]productmodel.ProductM
 		`
 			SELECT 
 				id,
-				product_image_type,
-				product_image,
+				COALESCE(product_image_type, null),
+				COALESCE(product_image, null),
 				category_id,
 				name,
 				price,
