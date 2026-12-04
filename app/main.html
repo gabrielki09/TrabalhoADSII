@@ -182,7 +182,6 @@
   <header>
     <h1>東 Oriental System</h1>
     <div>
-      <button id="btnLogin">👤 Entrar</button>
       <button id="btnCarrinho">🏮 Carrinho (<span id="qtdCarrinho">0</span>)</button>
     </div>
   </header>
@@ -191,10 +190,6 @@
   <div class="layout">
     <nav id="menu">
       <button class="ativo" data-cat="todos">🏯 Todos</button>
-      <button data-cat="moveis">🪑 Móveis</button>
-      <button data-cat="comidas">🍜 Comidas</button>
-      <button data-cat="decoracoes">🏮 Decorações</button>
-      <button data-cat="estilo">👘 Estilo</button>
     </nav>
 
     <main>
@@ -261,41 +256,57 @@
   </footer>
 
 <script>
+    const API_URL = 'https://trabalhoadsii-api.vercel.app/api';
+
+    async function req(metodo, caminho, corpo) {
+        const opcoes = { method: metodo };
+        if (corpo instanceof FormData) {
+            opcoes.body = corpo; // o navegador define o Content-Type com o boundary
+        } else if (corpo !== undefined) {
+            opcoes.headers = { 'Content-Type': 'application/json' };
+            opcoes.body = JSON.stringify(corpo);
+        }
+        const resp = await fetch(API_URL + caminho, opcoes);
+        const json = await resp.json().catch(() => ({}));
+        if (!resp.ok || json.success === false) {
+            throw { status: resp.status, mensagem: json.message || 'Erro inesperado.', detalhes: json.error };
+        }
+        return json.data;
+    }
+
+    let categorias = [], produtos = [];
+    async function carregar() {
+      try {
+        const [listaCategorias, listaProdutosApi] = await Promise.all([
+          req('GET', '/categories'), req('GET', '/products')
+        ]);
+        categorias = listaCategorias || [];
+        produtos = listaProdutosApi || [];
+        desenharMenu();
+        mostrarProdutos();
+        mostrarPromocao();
+        atualizarCarrinho();
+      } catch (erro) {
+        listaProdutos.textContent = 'Não foi possível carregar os produtos. Confira a conexão com a API.';
+        console.error(erro);
+      }
+    }
+
 // ================= DADOS =================
-const nomesCategorias = {
-  moveis: 'Móveis',
-  comidas: 'Comidas',
-  decoracoes: 'Decorações',
-  estilo: 'Estilo (roupas)'
+const esc = valor => String(valor ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const nomeCategoria = id => categorias.find(c => c.id === Number(id))?.name || '';
+const fotoProduto = p => {
+  const tipo = String(p.product_image_type || '').toLowerCase();
+  return p.product_image && ['png', 'jpeg', 'jpg', 'webp', 'gif'].includes(tipo)
+    ? `data:image/${tipo === 'jpg' ? 'jpeg' : tipo};base64,${p.product_image}` : '';
 };
 
-// foto = palavra usada para buscar a imagem
-const produtos = [
-  { categoria: 'comidas', foto: 'soba', nome: 'Macarrão Japonês', img: 'https://2519.cdn.simplo7.net/static/2519/sku/massas-macarrao-shirataki-macarrao-japones-shirataki-shiro-branco-300-gramas-1466085661792.jpg', resumo: 'Soba artesanal, 500 g.', preco: 24.90, sobre: 'Massa de trigo-sarraceno que cozinha em 4 minutos. Boa com caldo quente ou servida fria.' },
-  { categoria: 'comidas', foto: 'matcha', nome: 'Chá Verde Matcha', img: 'https://www.itoen.co.jp/wp-content/uploads/2025/10/2501002-matcha-LOVE_macha-main-scaled.jpg', resumo: 'Pó fino para cerimônia, lata de 100 g.', preco: 59.90, sobre: 'Chá em pó de sabor suave, usado nas cerimônias japonesas. Misture com água quente e bata com o batedor.' },
-  { categoria: 'comidas', foto: 'udon',  nome: 'Macarrão Udon', img: 'https://alfaalimentos.com.br/wp-content/uploads/2026/01/Udon-Site4tiny_resultado.webp', resumo: 'Udon grosso e macio, 400 g.', preco: 19.90, precoAntigo: 26.90, promocao: true, sobre: 'Massa de trigo grossa e macia, típica do Japão. Cozinha em 10 minutos e vai bem em sopas e refogados.' },
-  { categoria: 'comidas', foto: 'sushi', nome: 'Kit Sushi Completo', img: 'https://a-static.mlcdn.com.br/%7Bw%7Dx%7Bh%7D/kit-sushi-completo-10-pecas-com-faca-esteira-hashi-tigelas-e-molde-nigiri-wincy/cattyexpress/1nagano/748f44e48f39121ff749187f58ec72f2.jpeg', resumo: 'Arroz, nori, wasabi e esteira de bambu.', preco: 79.00, sobre: 'Tem tudo para fazer sushi em casa. Rende cerca de 6 porções.' },
-  { categoria: 'comidas', foto: 'mochi', nome: 'Mochi Sortidos', img: 'https://down-br.img.susercontent.com/file/br-11134207-820ma-mt8oq9d4v20y7d', resumo: 'Caixa com 12 doces de arroz.', preco: 36.00, sobre: 'Doces macios de arroz com recheios variados, como feijão doce e matcha.' },
-  { categoria: 'moveis', foto: 'shoji', nome: 'Biombo Shoji', img: 'https://http2.mlstatic.com/D_NQ_NP_984844-MLB111031510345_042026-O-6-biombos-oriental-japones-divisor-com-rodinhas-painel-cp.webp', resumo: 'Madeira e papel de arroz, 3 painéis.', preco: 890.00, sobre: 'Divisória com moldura de madeira e papel de arroz, que deixa a luz passar e divide o ambiente.' },
-  { categoria: 'moveis', foto: 'futon', nome: 'Futon Tradicional', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTKD6mfkoAG9lzMh-qvEx2VTXDn1oHYfHBSJP2uuN4n8Yeut03n9gKLjtKC&s=10', resumo: 'Colchão dobrável de algodão.', preco: 1250.00, sobre: 'Colchão de algodão que dobra e guarda no armário durante o dia.' },
-  { categoria: 'moveis', foto: 'tatami', nome: 'Cadeira Zaisu', img: 'https://m.media-amazon.com/images/I/81hXh5CssqL._AC_UF350,350_QL80_.jpg', resumo: 'Assento baixo com encosto, em bambu.', preco: 340.00, sobre: 'Cadeira sem pés, própria para sentar no chão com conforto.' },
-  { categoria: 'moveis', foto: 'chabudai', nome: 'Mesa Baixa Chabudai', img: 'https://m.media-amazon.com/images/I/51QtJ6zXmjL.jpg', resumo: 'Mesa de centro em madeira escura.', preco: 1480.00, sobre: 'Mesa baixa usada nas refeições japonesas, para sentar no chão ou em almofadas.' },
-  { categoria: 'decoracoes', foto: 'lantern', nome: 'Lanterna de Papel', img: 'https://2519.cdn.simplo7.net/static/2519/sku/10436766608Kit-Lumin%C3%A1ria-Japonesa-Chinesa-Oriental-4Modelos-30cm-Papel-1.jpg', resumo: 'Vermelha, com moldura de bambu.', preco: 45.00, sobre: 'Lanterna dobrável que deixa a luz do ambiente mais aconchegante.' },
-  { categoria: 'decoracoes', foto: 'bonsai', nome: 'Bonsai Sakura', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD4cKbENdr-F87iC8TF_L8mIbVcIL7WKePATwipK06344XCq4IOH08Bxk&s=10', resumo: 'Cerejeira em vaso de cerâmica.', preco: 210.00, sobre: 'Cerejeira em miniatura. Gosta de luz indireta e pouca água.' },
-  { categoria: 'decoracoes', foto: 'manekineko', nome: 'Maneki-neko', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVY1k_1t3wX5IMkaDbXrWBtWdK3ML3iOtb4saf4txgrl4tqn8yccfMg5g&s=10', resumo: 'Gato da sorte em porcelana.', preco: 69.90, sobre: 'O gato da sorte japonês. Diz a tradição que atrai clientes e prosperidade.' },
-  { categoria: 'decoracoes', foto: 'porcelain', nome: 'Vaso Azul e Branco', resumo: 'Porcelana estilo dinastia Ming.', preco: 320.00, sobre: 'Porcelana pintada em azul sobre branco, inspirada na cerâmica chinesa antiga.' },
-  { categoria: 'estilo', foto: 'kimono', nome: 'Kimono de Seda', resumo: 'Estampa de flores de cerejeira.', preco: 480.00, sobre: 'Roupa tradicional japonesa em seda, com faixa obi. Tamanho único.' },
-  { categoria: 'estilo', foto: 'yukata', nome: 'Yukata de Verão', resumo: 'Algodão leve, acompanha obi.', preco: 220.00, sobre: 'Quimono leve de algodão, usado no verão e em festivais.' },
-  { categoria: 'estilo', foto: 'qipao', nome: 'Qipao (Cheongsam)', resumo: 'Vestido tradicional chinês em cetim.', preco: 350.00, sobre: 'Vestido justo chinês de gola alta, em cetim. Tamanhos P, M e G.' },
-  { categoria: 'estilo', foto: 'geta', nome: 'Sandália Geta', resumo: 'Madeira e tira de tecido.', preco: 130.00, sobre: 'Sandália japonesa de madeira com tira de tecido. Do 35 ao 42.' }
-];
-
-// Cada produto recebe um id (a posição na lista) e o endereço da foto
-produtos.forEach((p, i) => {
-  p.id = i;
-    p.img = p.img || `https://loremflickr.com/400/300/${p.foto}?lock=${i + 1}`;
-});
-
+function desenharMenu() {
+  menu.innerHTML = '<button data-cat="todos">🏯 Todos</button>' +
+    categorias.map(c => `<button data-cat="${c.id}">${esc(c.name)}</button>`).join('');
+  menu.querySelectorAll('button').forEach(b =>
+    b.classList.toggle('ativo', b.dataset.cat === String(categoriaAtual)));
+}
 
 // ================= ESTADO =================
 let categoriaAtual = 'todos';
@@ -309,11 +320,6 @@ const menu = document.getElementById('menu');
 const titulo = document.getElementById('titulo');
 const listaProdutos = document.getElementById('listaProdutos');
 const cardPromocao = document.getElementById('cardPromocao');
-
-const btnLogin = document.getElementById('btnLogin');
-const janelaLogin = document.getElementById('janelaLogin');
-const formLogin = document.getElementById('formLogin');
-const campoEmail = document.getElementById('campoEmail');
 
 const janelaProduto = document.getElementById('janelaProduto');
 const produtoFoto = document.getElementById('produtoFoto');
@@ -333,42 +339,44 @@ const btnFinalizar = document.getElementById('btnFinalizar');
 
 // ================= FUNÇÕES =================
 function formatarPreco(valor) {
-  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
 // Produtos: monta o HTML de um card (mostra o preço antigo riscado, se tiver)
 function criarCard(p) {
-  const precoAntigo = p.precoAntigo ? `<s>${formatarPreco(p.precoAntigo)}</s>` : '';
+  const foto = fotoProduto(p);
   return `
     <div class="card" data-id="${p.id}">
-      <img src="${p.img}" alt="${p.nome}">
-      <div><h3>${p.nome}</h3>${precoAntigo}<b>${formatarPreco(p.preco)}</b></div>
+      ${foto ? `<img src="${foto}" alt="${esc(p.name)}">` : ''}
+      <div><h3>${esc(p.name)}</h3><b>${formatarPreco(p.price)}</b></div>
     </div>`;
 }
 
 // Promoção do dia: mostra o produto marcado com promocao: true
 function mostrarPromocao() {
-  cardPromocao.innerHTML = criarCard(produtos.find(p => p.promocao));
+  cardPromocao.innerHTML = produtos.length ? criarCard(produtos[0]) : '';
 }
 
 // Produtos: desenha os cards da categoria escolhida
 function mostrarProdutos() {
-  titulo.textContent = categoriaAtual === 'todos' ? 'Todos os produtos' : nomesCategorias[categoriaAtual];
+  titulo.textContent = categoriaAtual === 'todos' ? 'Todos os produtos' : nomeCategoria(categoriaAtual);
 
-  const lista = produtos.filter(p => categoriaAtual === 'todos' || p.categoria === categoriaAtual);
+  const lista = produtos.filter(p => categoriaAtual === 'todos' || p.category_id === Number(categoriaAtual));
 
-  listaProdutos.innerHTML = lista.map(criarCard).join('');
+  listaProdutos.innerHTML = lista.map(criarCard).join('') || '<p>Nenhum produto cadastrado nesta categoria.</p>';
 }
 
 // Produtos: preenche e abre a janela de detalhes
 function abrirProduto(p) {
   produtoAberto = p;
-  produtoFoto.src = p.img;
-  produtoFoto.alt = p.nome;
-  produtoNome.textContent = p.nome;
-  produtoResumo.textContent = p.resumo;
-  produtoSobre.textContent = p.sobre;
-  produtoPreco.textContent = formatarPreco(p.preco);
+  const foto = fotoProduto(p);
+  produtoFoto.src = foto;
+  produtoFoto.hidden = !foto;
+  produtoFoto.alt = p.name;
+  produtoNome.textContent = p.name;
+  produtoResumo.textContent = nomeCategoria(p.category_id);
+  produtoSobre.textContent = '';
+  produtoPreco.textContent = formatarPreco(p.price);
   janelaProduto.showModal();
 }
 
@@ -378,36 +386,18 @@ function atualizarCarrinho() {
   let quantidade = 0;
 
   const linhas = Object.keys(carrinho).map(id => {
-    const p = produtos[id];
-    const subtotal = p.preco * carrinho[id];
+    const p = produtos.find(produto => produto.id === Number(id));
+    if (!p) return '';
+    const subtotal = p.price * carrinho[id];
     total += subtotal;
     quantidade += carrinho[id];
-    return `<li>${carrinho[id]}x ${p.nome} (${formatarPreco(subtotal)}) <button class="claro" data-id="${id}">×</button></li>`;
+    return `<li>${carrinho[id]}x ${esc(p.name)} (${formatarPreco(subtotal)}) <button class="claro" data-id="${id}">×</button></li>`;
   });
 
   itensCarrinho.innerHTML = linhas.join('') || '<li>Carrinho vazio.</li>';
   qtdCarrinho.textContent = quantidade;
   totalCarrinho.textContent = formatarPreco(total);
 }
-
-// Login (só visual, sem servidor)
-function entrarOuSair() {
-  if (usuario) {
-    usuario = '';
-    btnLogin.textContent = '👤 Entrar';
-  } else {
-    janelaLogin.showModal();
-  }
-}
-
-function fazerLogin(evento) {
-  evento.preventDefault();
-  usuario = campoEmail.value.split('@')[0];
-  btnLogin.textContent = `👤 Olá, ${usuario} (Sair)`;
-  formLogin.reset();
-  janelaLogin.close();
-}
-
 
 // ================= EVENTOS =================
 // Menu lateral: troca a categoria
@@ -424,7 +414,10 @@ menu.onclick = evento => {
 // Clicar num card (da lista ou da promoção) abre o produto
 function clicarNoCard(evento) {
   const card = evento.target.closest('.card');
-  if (card) abrirProduto(produtos[card.dataset.id]);
+  if (card) {
+    const produto = produtos.find(p => p.id === Number(card.dataset.id));
+    if (produto) abrirProduto(produto);
+  }
 }
 listaProdutos.onclick = clicarNoCard;
 cardPromocao.onclick = clicarNoCard;
@@ -451,19 +444,15 @@ btnFinalizar.onclick = () => {
   atualizarCarrinho();
 };
 
-// Login
-btnLogin.onclick = entrarOuSair;
-formLogin.onsubmit = fazerLogin;
-
 // Qualquer botão com data-fechar fecha a janela onde está
 document.querySelectorAll('[data-fechar]').forEach(botao => {
   botao.onclick = () => botao.closest('dialog').close();
 });
 
 // ================= INÍCIO =================
-mostrarPromocao();
-mostrarProdutos();
 atualizarCarrinho();
+
+carregar();
 </script>
 
 </body>
